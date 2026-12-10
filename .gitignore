@@ -1,0 +1,8 @@
+# NWN2 Toolset autosaves (~40MB+ each)
+Autosave/
+*.AutoSave*.mod
+
+# OS / Editor artifacts
+Thumbs.db
+desktop.ini
+.DS_Store

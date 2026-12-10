@@ -42,6 +42,7 @@ void ArenaMakeShadow(object oPC)
 
     ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHeal(GetMaxHitPoints(oShadow)), oShadow);
     ArenaPacifyCrowd(oShadow);
+    ArenaScaleFoe(oShadow);
     AssignCommand(oShadow, ActionAttack(oPC));
     ArenaCrowdCheer(TRUE);
 }

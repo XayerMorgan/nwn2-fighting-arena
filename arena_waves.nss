@@ -1,52 +1,34 @@
 // arena_waves  (OnUsed: Gong of the Games)
-// Five escalating waves. Foes pour in through the north gate.
+// Five escalating randomized themed waves. Foes pour in through the north gate.
 #include "arena_inc"
 
 const int ARENA_LAST_WAVE = 5;
 
 void ArenaStartWave(int nWave);
 
-void ArenaSpawnWave(int nWave)
+void ArenaSpawnWave(int nWave, int nTheme)
 {
-    // Columns of foes at the north gate, facing south into the sand.
-    if (nWave == 1)
+    int nTier = ArenaTargetTier(nWave);
+    int nDiff = ArenaGetDifficulty();
+    int nCount = 4 + Random(3); // 4-6 foes
+    if (nWave >= 4) nCount = 3 + Random(3); // 3-5 stronger foes
+    if (nDiff == DIFF_EASY && nCount > 3) nCount = nCount - 1;
+    if (nDiff == DIFF_CHALLENGE)
     {
-        ArenaSpawnFoe("c_skeleton", -3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_skeleton",  3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_skeleton", -1.5, 16.0, 270.0);
-        ArenaSpawnFoe("c_skeleton",  1.5, 16.0, 270.0);
-        ArenaSpawnFoe("c_zombie",   -4.5, 12.0, 270.0);
-        ArenaSpawnFoe("c_zombie",    4.5, 12.0, 270.0);
+        int nRank = ArenaGetChallengeRank(GetLocalObject(ArenaArea(), "ARENA_ACTIVE_LEADER"));
+        nCount = nCount + (nRank / 3);
+        if (nCount > 9) nCount = 9;
     }
-    else if (nWave == 2)
+
+    int i;
+    for (i = 0; i < nCount; i++)
     {
-        ArenaSpawnFoe("c_orc",   -3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_orc",    3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_orc",   -1.5, 16.0, 270.0);
-        ArenaSpawnFoe("c_orc",    1.5, 16.0, 270.0);
-        ArenaSpawnFoe("c_gnoll", -4.5, 12.0, 270.0);
-        ArenaSpawnFoe("c_gnoll",  4.5, 12.0, 270.0);
-    }
-    else if (nWave == 3)
-    {
-        ArenaSpawnFoe("c_bugbear",      -3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_bugbear",       0.0, 15.5, 270.0);
-        ArenaSpawnFoe("c_bugbear",       3.0, 14.0, 270.0);
-        ArenaSpawnFoe("c_dogwolfdire",  -4.5, 11.5, 270.0);
-        ArenaSpawnFoe("c_dogwolfdire",   4.5, 11.5, 270.0);
-    }
-    else if (nWave == 4)
-    {
-        ArenaSpawnFoe("c_ogre",     -2.5, 14.0, 270.0);
-        ArenaSpawnFoe("c_ogre",      2.5, 14.0, 270.0);
-        ArenaSpawnFoe("c_werewolf", -4.5, 11.0, 270.0);
-        ArenaSpawnFoe("c_werewolf",  4.5, 11.0, 270.0);
-    }
-    else
-    {
-        ArenaSpawnFoe("c_troll",  -3.0, 13.0, 270.0);
-        ArenaSpawnFoe("c_troll",   3.0, 13.0, 270.0);
-        ArenaSpawnFoe("c_wyvern",  0.0, 15.5, 270.0);
+        // Spread across the north gate with slight randomized stagger
+        float fX = -5.5 + IntToFloat(i % 5) * 2.75 + IntToFloat(Random(10) - 5) / 10.0;
+        float fY = 14.5 - IntToFloat(i / 5) * 2.5 + IntToFloat(Random(10) - 5) / 10.0;
+        // 75% themed creatures, 25% wildcards from the same tier for extra variety
+        string sRes = (Random(4) == 0) ? ArenaPickRandomFoe(nTier) : ArenaPickThemedFoe(nTheme, nTier);
+        ArenaSpawnFoe(sRes, fX, fY, 270.0);
     }
 }
 
@@ -76,16 +58,14 @@ void ArenaWaveTick(int nWave)
 
 void ArenaStartWave(int nWave)
 {
-    string sLine = "Wave " + IntToString(nWave) + " of " + IntToString(ARENA_LAST_WAVE) + "! ";
-    if (nWave == 1) sLine = sLine + "The restless dead!";
-    else if (nWave == 2) sLine = sLine + "Raiders of the wastes!";
-    else if (nWave == 3) sLine = sLine + "Bugbears and their hounds!";
-    else if (nWave == 4) sLine = sLine + "Ogres and wolves of the full moon!";
-    else sLine = sLine + "Trolls... and a wyvern on the wing!";
+    if (!GetLocalInt(ArenaArea(), "ARENA_BUSY")) return;
+    ArenaResetWaveClock();
+    int nTheme = Random(7);
+    string sLine = "Wave " + IntToString(nWave) + " of " + IntToString(ARENA_LAST_WAVE) + "! " + ArenaThemeName(nTheme) + "!";
 
     ArenaAnnounce(sLine, "as_cv_gongring" + IntToString(Random(3) + 1));
     DelayCommand(1.0, ArenaCrowdCheer(FALSE));
-    DelayCommand(2.5, ArenaSpawnWave(nWave));
+    DelayCommand(2.5, ArenaSpawnWave(nWave, nTheme));
     DelayCommand(5.0, ArenaWaveTick(nWave));
 }
 

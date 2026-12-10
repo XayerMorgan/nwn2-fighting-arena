@@ -1,9 +1,16 @@
-// arena_trial  (conversation action, param: trial number 1,2,4,8,16 or "0" to clear all)
+// arena_trial  (conversation action)
+// Params: trial bitmask ("1","2","4","8","16"), "0" (clear oaths),
+//         "diff" (cycle Easy/Normal/Challenge), "timer" (toggle 5-min clock),
+//         "reset_rank" (reset Challenge Rank to 1).
 #include "arena_inc"
 void main(string sTrial)
 {
     object oPC = GetPCSpeaker();
     object oArea = ArenaArea();
+    if (sTrial == "diff")       { ArenaCycleDifficulty(oPC); return; }
+    if (sTrial == "timer")      { ArenaToggleTimer(oPC); return; }
+    if (sTrial == "reset_rank") { ArenaResetChallengeRank(oPC); return; }
+
     int nBit = StringToInt(sTrial);
     if (GetLocalInt(oArea, "ARENA_BUSY"))
     {

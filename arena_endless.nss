@@ -1,22 +1,9 @@
 // arena_endless  (OnUsed: [ENDLESS] Horn of Endless Waves)
-// Waves keep coming, larger and deadlier, until every challenger falls.
-// Each cleared wave pays gold; the best wave reached is recorded in the Hall of Fame.
+// Randomized waves keep coming, larger and deadlier, until every challenger falls.
+// Every 5th wave brings a mini-boss squad. Best wave reached is recorded in the Hall of Fame.
 #include "arena_inc"
 
 void EndlessStart(int nWave, object oLeader);
-
-string EndlessFoe(int nWave)
-{
-    int nTier = nWave / 3;
-    int r = Random(3);
-    if (nTier == 0) { if (r == 0) return "c_skeleton"; if (r == 1) return "c_zombie"; return "c_gnoll"; }
-    if (nTier == 1) { if (r == 0) return "c_orc"; if (r == 1) return "c_bugbear"; return "c_dogwolfdire"; }
-    if (nTier == 2) { if (r == 0) return "c_ogre"; if (r == 1) return "c_werewolf"; return "c_gargoyle"; }
-    if (nTier == 3) { if (r == 0) return "c_troll"; if (r == 1) return "c_umber"; return "c_wyvern"; }
-    if (nTier == 4) { if (r == 0) return "c_erinyes"; if (r == 1) return "c_giantfrost"; return "c_thayangolem"; }
-    if (nTier == 5) { if (r == 0) return "c_giantfire"; if (r == 1) return "c_stonegolem"; return "c_lich"; }
-    if (r == 0) return "c_felltroll"; if (r == 1) return "c_s_vampire_warrior"; return "c_devilhorn";
-}
 
 void EndlessRecord(object oLeader, int nWave)
 {
@@ -45,7 +32,7 @@ void EndlessTick(int nWave, object oLeader)
         return;
     }
     ArenaClearFoes();
-    int nPay = (25 * nWave * ArenaTrialBonus()) / 100;
+    int nPay = (25 * nWave * ArenaRewardMultiplier(oLeader)) / 100;
     object oPC = GetFirstPC();
     while (GetIsObjectValid(oPC))
     {
@@ -60,18 +47,38 @@ void EndlessTick(int nWave, object oLeader)
 void EndlessStart(int nWave, object oLeader)
 {
     if (!GetLocalInt(ArenaArea(), "ARENA_BUSY")) return;
+    ArenaResetWaveClock();
+
+    int nBaseTier = 1 + (nWave - 1) / 3;
+    int nTier = ArenaTargetTier(nBaseTier);
+    int nTheme = Random(7);
+    int bBossWave = (nWave % 5 == 0);
+
     int nCount = 2 + nWave / 2;
     if (nCount > 10) nCount = 10;
+    if (bBossWave && nCount > 5) nCount = 5;
+
     int i;
     for (i = 0; i < nCount; i++)
     {
         float fX = -6.0 + IntToFloat(i % 5) * 3.0;
         float fY = 13.0 - IntToFloat(i / 5) * 2.5;
-        object oFoe = ArenaSpawnFoe(EndlessFoe(nWave), fX, fY, 270.0);
-        if (GetIsObjectValid(oFoe) && nWave > 18)
-            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectAttackIncrease(nWave - 18)), oFoe);
+        string sRes = (Random(3) == 0) ? ArenaPickRandomFoe(nTier) : ArenaPickThemedFoe(nTheme, nTier);
+        if (bBossWave && i == 0)
+            sRes = ArenaPickRandomFoe((nTier < 7) ? (nTier + 1) : 7);
+        object oFoe = ArenaSpawnFoe(sRes, fX, fY, 270.0);
+        if (GetIsObjectValid(oFoe))
+        {
+            if (bBossWave && i == 0)
+                ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectTemporaryHitpoints(GetMaxHitPoints(oFoe) / 2 + 20)), oFoe);
+            if (nWave > 18)
+                ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectAttackIncrease(nWave - 18)), oFoe);
+        }
     }
-    ArenaAnnounce("ENDLESS WAVE " + IntToString(nWave) + "!", "as_pl_horngood1");
+    if (bBossWave)
+        ArenaAnnounce("ENDLESS WAVE " + IntToString(nWave) + " (CHAMPION WAVE - " + ArenaThemeName(nTheme) + ")!", "as_pl_horngood1");
+    else
+        ArenaAnnounce("ENDLESS WAVE " + IntToString(nWave) + " - " + ArenaThemeName(nTheme) + "!", "as_pl_horngood1");
     DelayCommand(3.0, EndlessTick(nWave, oLeader));
 }
 

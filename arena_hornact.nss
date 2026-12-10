@@ -27,8 +27,11 @@ void main(string sWhat)
     else if (sWhat == "boss")    ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_boss");
     else if (sWhat == "endless") ArenaRunStation(oPC, "ARENA_ST_ENDLESS", "arena_endless");
     else if (sWhat == "ladder")  ArenaRunStation(oPC, "ARENA_ST_LADDER", "arena_ladder");
-    else if (sWhat == "pit")     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit"));
-    else if (sWhat == "mirror")  DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror"));
+    else if (sWhat == "pit")        DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit"));
+    else if (sWhat == "mirror")     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror"));
+    else if (sWhat == "diff")       ArenaCycleDifficulty(oPC);
+    else if (sWhat == "timer")      ArenaToggleTimer(oPC);
+    else if (sWhat == "reset_rank") ArenaResetChallengeRank(oPC);
     else if (sWhat == "heal")
     {
         object oMember = GetFirstFactionMember(oPC, FALSE);

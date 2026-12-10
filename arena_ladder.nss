@@ -51,6 +51,19 @@ void LadderRelease(int nRank)
     else if (nRank == 8) LadderSpawn("c_erinyes", 0.0, 10.0, s, nRank);
     else if (nRank == 9) LadderSpawn("c_stonegolem", 0.0, 10.0, s, nRank);
     else LadderSpawn("c_lich", 0.0, 10.0, s, nRank);
+
+    // In Challenge Mode Rank 3+, add randomized flankers to keep veteran Ladder runs fresh
+    if (ArenaGetDifficulty() == DIFF_CHALLENGE)
+    {
+        int nChalRank = ArenaGetChallengeRank(GetLocalObject(ArenaArea(), "ARENA_ACTIVE_LEADER"));
+        if (nChalRank >= 3)
+        {
+            int nFlankTier = ArenaTargetTier(1 + (nRank / 2));
+            ArenaSpawnFoe(ArenaPickRandomFoe(nFlankTier), -4.5, 12.0, 270.0);
+            if (nChalRank >= 5)
+                ArenaSpawnFoe(ArenaPickRandomFoe(nFlankTier), 4.5, 12.0, 270.0);
+        }
+    }
 }
 
 void LadderCrown(object oPC)

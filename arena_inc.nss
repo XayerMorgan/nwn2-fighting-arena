@@ -124,11 +124,11 @@ void ArenaCrowdCheer(int bBig = TRUE)
     }
 }
 
-// Hostile arena foes must ignore the crowd in the stands.
+// Hostile arena foes must stay neutral with the crowd in the stands.
 void ArenaPacifyCrowd(object oFoe)
 {
     // Every creature in the area that is not a player, a player's ally or another
-    // foe becomes a temporary friend of the foe, both ways: spectators, townsfolk,
+    // foe is kept neutral with the foe, both ways: spectators, townsfolk,
     // guards, the Bookmaker, the Captain and the herald stay out of the fight.
     object oArea = GetArea(oFoe);
     object o = GetFirstObjectInArea(oArea);
@@ -138,8 +138,10 @@ void ArenaPacifyCrowd(object oFoe)
             && !GetIsPC(o) && !GetIsPC(GetMaster(o))
             && GetTag(o) != ARENA_FOE_TAG && GetTag(o) != "ARENA_ALLY")
         {
-            SetIsTemporaryFriend(o, oFoe);
-            SetIsTemporaryFriend(oFoe, o);
+            ClearPersonalReputation(o, oFoe);
+            ClearPersonalReputation(oFoe, o);
+            SetIsTemporaryNeutral(o, oFoe, FALSE);
+            SetIsTemporaryNeutral(oFoe, o, FALSE);
         }
         o = GetNextObjectInArea(oArea);
     }

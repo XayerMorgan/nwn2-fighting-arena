@@ -175,6 +175,9 @@ void main()
     object oPC = GetEnteringObject();
     if (!GetIsPC(oPC)) return;
 
+    // Keep the audience/commoner faction neutral to the player even in older saves.
+    SetStandardFactionReputation(STANDARD_FACTION_COMMONER, 50, oPC);
+
     object oArea = OBJECT_SELF;
     if (!GetLocalInt(oArea, "ARENA_POPULATED"))
     {

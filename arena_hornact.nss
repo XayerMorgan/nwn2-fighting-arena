@@ -29,6 +29,7 @@ void main(string sWhat)
     else if (sWhat == "ladder")  ArenaRunStation(oPC, "ARENA_ST_LADDER", "arena_ladder");
     else if (sWhat == "pit")        DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit"));
     else if (sWhat == "mirror")     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror"));
+    else if (sWhat == "kit")        DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_kit"));
     else if (sWhat == "diff")       ArenaCycleDifficulty(oPC);
     else if (sWhat == "timer")      ArenaToggleTimer(oPC);
     else if (sWhat == "reset_rank") ArenaResetChallengeRank(oPC);

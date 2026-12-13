@@ -54,9 +54,14 @@ void ArenaPopulateGrounds()
     object oBook = CreateObject(OBJECT_TYPE_CREATURE, "n_commoner", ArenaLoc(-36.6, 0.0, 0.0, 180.0), FALSE, "ARENA_BOOKMAKER");
     SetFirstName(oBook, "Lucius the Bookmaker"); SetLastName(oBook, "");
     ChangeToStandardFaction(oBook, STANDARD_FACTION_COMMONER); SetPlotFlag(oBook, TRUE);
+    SetLocalString(oBook, "ARENA_DLG", "arena_bookie");
+    SetEventHandler(oBook, CREATURE_SCRIPT_ON_DIALOGUE, "arena_npctalk");
+
     object oCapt = CreateObject(OBJECT_TYPE_CREATURE, "n_royalguard", ArenaLoc(49.0, -50.2, 0.0, 270.0), FALSE, "ARENA_CAPTAIN");
     SetFirstName(oCapt, "Captain Varro"); SetLastName(oCapt, "");
     ChangeToStandardFaction(oCapt, STANDARD_FACTION_COMMONER); SetPlotFlag(oCapt, TRUE);
+    SetLocalString(oCapt, "ARENA_DLG", "arena_captain");
+    SetEventHandler(oCapt, CREATURE_SCRIPT_ON_DIALOGUE, "arena_npctalk");
     ArenaTownsfolk("c_human", 51.0, -63.0, 270.0, "Gladiator", FALSE);
 }
 

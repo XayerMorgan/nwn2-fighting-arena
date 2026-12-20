@@ -1,8 +1,17 @@
-// arena_clearsand  (conversation action) Removes every arena foe and frees the sand.
+// arena_clearsand  (conversation action) Removes every arena foe, strips active
+// trial debuffs from all challengers, and frees the sand cleanly.
 #include "arena_inc"
 void main()
 {
+    object oArea = ArenaArea();
     ArenaClearFoes();
-    SetLocalInt(ArenaArea(), "ARENA_BUSY", FALSE);
-    ArenaAnnounce("Attendants clear the sand. The arena is ready.");
+    SetLocalInt(oArea, "ARENA_BUSY", FALSE);
+    object oPC = GetFirstPC();
+    while (GetIsObjectValid(oPC))
+    {
+        if (GetArea(oPC) == oArea)
+            ArenaRemoveTrialEffects(oPC);
+        oPC = GetNextPC();
+    }
+    ArenaAnnounce("Attendants clear the sand. Active trials are lifted and the arena is ready.");
 }

@@ -1,14 +1,18 @@
 // arena_bet  (conversation action, param: amount, or "0" to withdraw)
-// Wagers on the speaker's next contest. A win pays double, times the trial multiplier.
+// Wagers on the speaker's next contest. A win pays double, times the reward multiplier.
 #include "arena_inc"
 void main(string sAmount)
 {
     object oPC = GetPCSpeaker();
+    if (!GetIsObjectValid(oPC)) return;
     int nAmt = StringToInt(sAmount);
+    if (nAmt < 0) return;
+
     int nOld = GetLocalInt(oPC, "ARENA_BET");
-    if (GetLocalInt(ArenaArea(), "ARENA_BUSY") && nOld > 0)
+    if (GetLocalInt(ArenaArea(), "ARENA_BUSY"))
     {
-        SendMessageToPC(oPC, "Wagers are locked once the contest begins.");
+        SendMessageToPC(oPC, "Wagers are locked once a contest is under way.");
+        ArenaRefreshTokens(oPC);
         return;
     }
     if (nAmt == 0)

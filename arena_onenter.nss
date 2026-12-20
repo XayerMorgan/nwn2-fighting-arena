@@ -215,17 +215,16 @@ void main()
     // then the starting purse is paid and confirmed.
     DelayCommand(2.5, ArenaKickStart(oPC));
     DelayCommand(3.0, ArenaStartPurse(oPC, 1));
-    DelayCommand(6.0, SendMessageToPC(oPC, "<color=gray>Fighting Arena build 2026-12-09 v4</color>"));
+    DelayCommand(6.0, SendMessageToPC(oPC, "<color=gray>Fighting Arena build 2026-12-20 v5</color>"));
     DelayCommand(4.0, ArenaAnnounce("Citizens! A new challenger enters the Colosseum: " + GetName(oPC) + "!"));
-    DelayCommand(7.5, SendMessageToPC(oPC, "<color=gold>NEW HERE?</color> The [START] Quartermaster's Quick Kit is just to your left: pick a role and you are armed and armored at once."));
-    DelayCommand(7.6, SendMessageToPC(oPC, "Inside the arena, the [NEXT FIGHT] Herald's Horn starts your next fight without leaving the sand."));
-    DelayCommand(8.0, SendMessageToPC(oPC, "<color=gold>THE COLOSSEUM STATIONS</color> (in the yard north of the Welcome Plaza, through the Gladiators' Gate, left to right):"));
-    DelayCommand(8.1, SendMessageToPC(oPC, "  [LEVEL UP] Statue of Ascension - pick any level 1-30, or restore health and spells"));
-    DelayCommand(8.2, SendMessageToPC(oPC, "  [ITEMS] Armory of Plenty - every item in the game, free"));
-    DelayCommand(8.3, SendMessageToPC(oPC, "  [OPPONENTS] The Pit Master - choose foe type and how many"));
-    DelayCommand(8.4, SendMessageToPC(oPC, "  [PVP DUEL] Duelist's Mark   [WAVES] Gong of the Games   [BOSS] Champion's Stone"));
-    DelayCommand(8.5, SendMessageToPC(oPC, "  [CLONE] Mirror of Shadows - fight a copy of yourself"));
-    DelayCommand(8.6, SendMessageToPC(oPC, "  [LADDER] climb 10 ranks to Grand Champion   [ENDLESS] survive as long as you can   [TRIALS] harder fights, bigger purses"));
-    DelayCommand(8.7, SendMessageToPC(oPC, "  Also: the Bookmaker (Market), Captain Varro's gladiators (Barracks), the Proving Dummy (Training Grounds), the Hall of Fame (Plaza)."));
+    DelayCommand(7.5, SendMessageToPC(oPC, "<color=gold>NEW HERE?</color> The [QUICK KIT / RESET GEAR] rack stands right in front of you: grab a starter kit or strip & reset your gear anytime."));
+    DelayCommand(7.6, SendMessageToPC(oPC, "For a true level-balanced fight, step through the gate to [PARITY] The Scales of Fairness. Inside the arena, the [NEXT FIGHT] Herald's Horn controls everything from the sand."));
+    DelayCommand(8.0, SendMessageToPC(oPC, "<color=gold>THE COLOSSEUM STATIONS</color> (in the yard north of the Welcome Plaza, through the Gladiators' Gate):"));
+    DelayCommand(8.1, SendMessageToPC(oPC, "  [PARITY] Scales of Fairness - strip & equip fair level-appropriate gear   [LEVEL UP] Statue of Ascension - level 1-30 or heal"));
+    DelayCommand(8.2, SendMessageToPC(oPC, "  [ITEMS] Armory of Plenty - every item in the game, free   [OPPONENTS] The Pit Master - pick foe type & count"));
+    DelayCommand(8.3, SendMessageToPC(oPC, "  [WAVES] Gong of the Games (7 random themes)   [BOSS] Champion's Stone (22 random bosses)   [CLONE] Mirror of Shadows"));
+    DelayCommand(8.4, SendMessageToPC(oPC, "  [LADDER] 10 named champions   [ENDLESS] infinite waves   [PVP DUEL] Duelist's Mark"));
+    DelayCommand(8.5, SendMessageToPC(oPC, "  [TRIALS] Shrine of Trials - 5 oaths, Easy/Normal/Challenge Mode, and 5-Minute Match Clock (default ON; draw forfeits wager)"));
+    DelayCommand(8.6, SendMessageToPC(oPC, "  Also: talk directly to Lucius the Bookmaker (Market) & Captain Varro (Barracks), test DPS on the Proving Dummy, check the Hall of Fame."));
     DelayCommand(9.0, FloatingTextStringOnCreature("New here? Read the [START HERE] Welcome Placard in front of you, or your Gladiator's Handbook.", oPC, FALSE));
 }

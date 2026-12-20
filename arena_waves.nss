@@ -8,23 +8,35 @@ void ArenaStartWave(int nWave);
 
 void ArenaSpawnWave(int nWave, int nTheme)
 {
-    int nTier = ArenaTargetTier(nWave);
+    object oArea = ArenaArea();
+    int nLevelTier = GetLocalInt(oArea, "ARENA_PARITY_TIER");
+    if (nLevelTier < 1) nLevelTier = 1;
+    // Anchor wave tier around party level: waves 1-2 slightly under, wave 3 on parity, waves 4-5 slightly up
+    int nWaveBase = nLevelTier + ((nWave - 3) / 2);
+    int nTier = ArenaTargetTier(nWaveBase);
     int nDiff = ArenaGetDifficulty();
-    int nCount = 4 + Random(3); // 4-6 foes
-    if (nWave >= 4) nCount = 3 + Random(3); // 3-5 stronger foes
-    if (nDiff == DIFF_EASY && nCount > 3) nCount = nCount - 1;
+    int nPartySize = GetLocalInt(oArea, "ARENA_PARTY_SIZE");
+    if (nPartySize < 1) nPartySize = 1;
+
+    // Fair squad sizing: 2-3 foes solo, scaling cleanly with hired allies/party members
+    int nCount = 2 + Random(2); // 2-3 solo
+    if (nPartySize >= 2) nCount = nPartySize + 1 + Random(2);
+    if (nWave >= 4 && nPartySize == 1) nCount = 2; // Wave 4-5 solo: 2 tougher foes instead of a dogpile
+    if (nDiff == DIFF_EASY && nCount > 2) nCount = nCount - 1;
     if (nDiff == DIFF_CHALLENGE)
     {
-        int nRank = ArenaGetChallengeRank(GetLocalObject(ArenaArea(), "ARENA_ACTIVE_LEADER"));
-        nCount = nCount + (nRank / 3);
-        if (nCount > 9) nCount = 9;
+        int nRank = ArenaGetChallengeRank(GetLocalObject(oArea, "ARENA_ACTIVE_LEADER"));
+        nCount = nCount + (nRank / 4);
     }
+    int nMax = (nPartySize == 1) ? 4 : (4 + nPartySize);
+    if (nMax > 8) nMax = 8;
+    if (nCount > nMax) nCount = nMax;
 
     int i;
     for (i = 0; i < nCount; i++)
     {
         // Spread across the north gate with slight randomized stagger
-        float fX = -5.5 + IntToFloat(i % 5) * 2.75 + IntToFloat(Random(10) - 5) / 10.0;
+        float fX = -4.5 + IntToFloat(i % 5) * 2.4 + IntToFloat(Random(10) - 5) / 10.0;
         float fY = 14.5 - IntToFloat(i / 5) * 2.5 + IntToFloat(Random(10) - 5) / 10.0;
         // 75% themed creatures, 25% wildcards from the same tier for extra variety
         string sRes = (Random(4) == 0) ? ArenaPickRandomFoe(nTier) : ArenaPickThemedFoe(nTheme, nTier);
@@ -50,6 +62,18 @@ void ArenaWaveTick(int nWave)
     {
         ArenaVictory("VICTORY! The challengers have conquered all five waves! Glory and gold to them!", 500);
         return;
+    }
+    // Between-wave breather: restore 35% HP to challengers on the sand
+    object oArea = ArenaArea();
+    object oPC = GetFirstPC();
+    while (GetIsObjectValid(oPC))
+    {
+        if (GetArea(oPC) == oArea && !GetIsDead(oPC))
+        {
+            ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHeal(GetMaxHitPoints(oPC) * 35 / 100), oPC);
+            ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_HEALING_S), oPC);
+        }
+        oPC = GetNextPC();
     }
     ArenaCrowdCheer(TRUE);
     ArenaAnnounce("Wave " + IntToString(nWave) + " is broken! Catch your breath...");

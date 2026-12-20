@@ -100,16 +100,20 @@ void ArenaBossArrive(string sResRef, string sName, int nTier, int nGold)
     }
     SetFirstName(oBoss, sName);
     SetLastName(oBoss, "");
-    // Extra boss toughness
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectTemporaryHitpoints(GetMaxHitPoints(oBoss) / 4 + 25)), oBoss);
+    // Extra boss toughness scaled to party size (clean 1v1 solo, meatier for parties)
+    int nPartySize = GetLocalInt(ArenaArea(), "ARENA_PARTY_SIZE");
+    if (nPartySize < 1) nPartySize = 1;
+    int nBossBonus = (nPartySize == 1) ? (GetMaxHitPoints(oBoss) / 5 + 15) : (GetMaxHitPoints(oBoss) * 2 / 5 + 30);
+    ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectTemporaryHitpoints(nBossBonus)), oBoss);
 
-    // In Challenge Mode Rank 2+, summon 1-2 randomized honor guards
+    // Honor guards only appear for parties (Rank 2+) or solo veterans (Rank 4+)
     if (ArenaGetDifficulty() == DIFF_CHALLENGE)
     {
         int nRank = ArenaGetChallengeRank(GetLocalObject(ArenaArea(), "ARENA_ACTIVE_LEADER"));
         int nGuards = 0;
-        if (nRank >= 4) nGuards = 2;
-        else if (nRank >= 2) nGuards = 1;
+        if (nPartySize >= 2 && nRank >= 4)      nGuards = 2;
+        else if (nPartySize >= 2 && nRank >= 2) nGuards = 1;
+        else if (nPartySize == 1 && nRank >= 4) nGuards = 1;
         int nGuardTier = nTier - 1;
         if (nGuardTier < 1) nGuardTier = 1;
         int g;

@@ -461,9 +461,12 @@ int ArenaTargetTier(int nBaseTier)
     else if (nDiff == DIFF_CHALLENGE)
     {
         int nRank = ArenaGetChallengeRank(GetLocalObject(oArea, "ARENA_ACTIVE_LEADER"));
-        int nCap = nLevelTier + 2;
+        // Stay strictly at LevelTier for Ranks 1-3 (true parity!), then +1 tier every 3 ranks (max +2)
+        int nBonusTier = (nRank - 1) / 3;
+        if (nBonusTier > 2) nBonusTier = 2;
+        int nCap = nLevelTier + nBonusTier;
         if (nCap > 7) nCap = 7;
-        int nChalTier = nLevelTier + ((nRank - 1) / 3);
+        int nChalTier = nLevelTier + nBonusTier;
         if (nBaseTier > nChalTier) nChalTier = nBaseTier;
         if (nChalTier > nCap) nChalTier = nCap;
         nTier = nChalTier;
@@ -510,27 +513,37 @@ void ArenaScaleFoe(object oFoe)
 
     if (nDiff == DIFF_NORMAL)
     {
-        // Normal: keep natural creature feel, but cap excessive AC so you aren't whiffing all fight
+        // Normal: honest level-matched feel with soft AC/AB safety rails so neither side gets steamrolled
         int nCurAC = GetAC(oFoe);
-        int nMaxNormAC = nPartyAB + 10;
+        int nMaxNormAC = nPartyAB + 9;
         if (nCurAC > nMaxNormAC)
         {
             int nDrop = nCurAC - nMaxNormAC;
             if (nDrop > 15) nDrop = 15;
             ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectACDecrease(nDrop)), oFoe);
         }
+        int nFoeEstAB = GetBaseAttackBonus(oFoe) + (GetHitDice(oFoe) / 3) + 2;
+        int nMaxNormAB = nPartyAC - 13;
+        if (nFoeEstAB > nMaxNormAB + 2)
+        {
+            int nDropAB = nFoeEstAB - nMaxNormAB;
+            if (nDropAB > 10) nDropAB = 10;
+            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectAttackDecrease(nDropAB)), oFoe);
+        }
         return;
     }
 
-    // DIFF_CHALLENGE: DPR-Calibrated 4-Dial Parity + Ever-Increasing Rank escalation
+    // DIFF_CHALLENGE: Fair, Competitive 4-Dial Parity + Smooth Rank Escalation
     object oLeader = GetLocalObject(oArea, "ARENA_ACTIVE_LEADER");
     int nRank = ArenaGetChallengeRank(oLeader);
+    int nPartySize = GetLocalInt(oArea, "ARENA_PARTY_SIZE");
+    if (nPartySize < 1) nPartySize = 1;
 
     // DIAL 1 — Foe AC tuned to Player AB:
-    // Rank 1 targets (Player AB + 7) -> player hits on 7+ (~70% hit rate).
-    // Climbs +1 AC per rank (capped at Player AB + 13 so it never becomes a whiff-fest).
-    int nTargetFoeAC = nPartyAB + 6 + nRank;
-    if (nTargetFoeAC > nPartyAB + 13) nTargetFoeAC = nPartyAB + 13;
+    // Rank 1 targets (Player AB + 6) -> player hits on 6+ (~75% hit rate, crisp combat).
+    // Climbs +1 AC per rank (capped at Player AB + 12).
+    int nTargetFoeAC = nPartyAB + 5 + nRank;
+    if (nTargetFoeAC > nPartyAB + 12) nTargetFoeAC = nPartyAB + 12;
     int nCurFoeAC = GetAC(oFoe);
     int nACDiff = nTargetFoeAC - nCurFoeAC;
     if (nACDiff > 0)
@@ -546,40 +559,41 @@ void ArenaScaleFoe(object oFoe)
     }
 
     // DIAL 2 — Foe AB tuned to Player AC:
-    // Rank 1 targets (Player AC - 13) -> foe hits player on 13+ (~40% hit rate).
+    // Solo Rank 1 targets (Player AC - 15) -> ~30% hit rate (competitive against 2-3 foes without melting you).
+    // Party Rank 1 targets (Player AC - 14) -> ~35% hit rate. Climbs +1 AB per Challenge Rank.
     int nFoeEstAB = GetBaseAttackBonus(oFoe) + (GetHitDice(oFoe) / 3) + 2;
-    int nTargetFoeAB = nPartyAC - 14 + nRank;
+    int nABOffset = (nPartySize == 1) ? 16 : 15;
+    int nTargetFoeAB = nPartyAC - nABOffset + nRank;
     int nABDiff = nTargetFoeAB - nFoeEstAB;
     if (nABDiff > 0)
     {
         if (nABDiff > 20) nABDiff = 20;
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectAttackIncrease(nABDiff)), oFoe);
     }
-    else if (nABDiff < -2)
+    else if (nABDiff < -1)
     {
-        int nDropAB = -(nABDiff + 2);
-        if (nDropAB > 10) nDropAB = 10;
+        int nDropAB = -nABDiff;
+        if (nDropAB > 12) nDropAB = 12;
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectAttackDecrease(nDropAB)), oFoe);
     }
 
-    // DIAL 3 — DPR-Calibrated HP (target ~3 rounds of player DPR at Rank 1, +0.5 round per rank):
-    // Prevents both one-sweeping AND 20-round pillow fights!
-    int nTargetHP = (nPartyDPR * 3) + ((nPartyDPR * (nRank - 1)) / 2);
+    // DIAL 3 — DPR-Calibrated HP (~2.3 rounds of player DPR per foe at Rank 1, scaling smoothly with Rank):
+    int nTargetHP = (nPartyDPR * 2) + ((nPartyDPR * nRank) / 3);
     int nBaseHP = GetMaxHitPoints(oFoe);
     if (nTargetHP > nBaseHP)
     {
         int nBonusHP = nTargetHP - nBaseHP;
-        if (nBonusHP > 400) nBonusHP = 400;
+        if (nBonusHP > 300) nBonusHP = 300;
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectTemporaryHitpoints(nBonusHP)), oFoe);
     }
 
-    // DIAL 4 — Gentle Damage & Saves (safe for low-HP PCs at Rank 1-2):
-    if (nRank >= 5 && nPartyHP >= 100)
+    // DIAL 4 — Gentle Damage & Saves (clean at Rank 1-3, ramps up Rank 4+):
+    if (nRank >= 6 && nPartyHP >= 110)
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectDamageIncrease(DAMAGE_BONUS_2, DAMAGE_TYPE_BLUDGEONING)), oFoe);
-    else if (nRank >= 3 && nPartyHP >= 70)
+    else if (nRank >= 4 && nPartyHP >= 75)
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectDamageIncrease(DAMAGE_BONUS_1, DAMAGE_TYPE_BLUDGEONING)), oFoe);
 
-    int nSave = nRank / 2;
+    int nSave = (nRank - 1) / 2;
     if (nSave > 8) nSave = 8;
     if (nSave > 0)
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectSavingThrowIncrease(SAVING_THROW_ALL, nSave)), oFoe);
@@ -589,9 +603,9 @@ void ArenaScaleFoe(object oFoe)
     {
         int nAffix = (nRank >= 5) ? Random(4) : Random(2);
         if (nAffix == 0)
-            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectRegenerate(1 + nRank, 6.0)), oFoe);
+            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectRegenerate(1 + nRank / 2, 6.0)), oFoe);
         else if (nAffix == 1)
-            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectDamageReduction(3 + nRank, DAMAGE_POWER_PLUS_ONE, 0)), oFoe);
+            ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectDamageReduction(2 + nRank / 2, DAMAGE_POWER_PLUS_ONE, 0)), oFoe);
         else if (nAffix == 2)
             ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectHaste()), oFoe);
         else
@@ -881,6 +895,19 @@ void ArenaRefreshTokens(object oPC)
         SetCustomToken(4811, "You have no wager placed.");
     SetCustomToken(4812, IntToString(GetGold(oPC)));
     SetCustomToken(4814, ArenaSettingsSummary(oPC));
+    int nHD = GetHitDice(oPC);
+    int nWep = 1; int nAcc = 0; int nStat = 0;
+    if (nHD >= 23)      { nWep = 5; nAcc = 5; nStat = 6; }
+    else if (nHD >= 18) { nWep = 5; nAcc = 4; nStat = 4; }
+    else if (nHD >= 14) { nWep = 4; nAcc = 3; nStat = 4; }
+    else if (nHD >= 10) { nWep = 3; nAcc = 2; nStat = 2; }
+    else if (nHD >= 7)  { nWep = 2; nAcc = 1; nStat = 2; }
+    else if (nHD >= 4)  { nWep = 1; nAcc = 1; nStat = 0; }
+    string sPar = "Level " + IntToString(nHD) + " (+" + IntToString(nWep) + " weapon & armor";
+    if (nAcc > 0) sPar = sPar + ", +" + IntToString(nAcc) + " ring/amulet/cloak";
+    if (nStat > 0) sPar = sPar + ", +" + IntToString(nStat) + " primary stat belt";
+    sPar = sPar + ")";
+    SetCustomToken(4815, sPar);
 }
 
 // Effects from trials are created by the Shrine so they can be removed cleanly.

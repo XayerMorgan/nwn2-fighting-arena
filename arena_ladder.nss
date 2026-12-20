@@ -52,15 +52,16 @@ void LadderRelease(int nRank)
     else if (nRank == 9) LadderSpawn("c_stonegolem", 0.0, 10.0, s, nRank);
     else LadderSpawn("c_lich", 0.0, 10.0, s, nRank);
 
-    // In Challenge Mode Rank 3+, add randomized flankers to keep veteran Ladder runs fresh
+    // In Challenge Mode Rank 4+ (or Rank 3+ with allies), add randomized flankers
     if (ArenaGetDifficulty() == DIFF_CHALLENGE)
     {
         int nChalRank = ArenaGetChallengeRank(GetLocalObject(ArenaArea(), "ARENA_ACTIVE_LEADER"));
-        if (nChalRank >= 3)
+        int nPSize = GetLocalInt(ArenaArea(), "ARENA_PARTY_SIZE");
+        if (nChalRank >= 4 || (nPSize >= 2 && nChalRank >= 3))
         {
             int nFlankTier = ArenaTargetTier(1 + (nRank / 2));
             ArenaSpawnFoe(ArenaPickRandomFoe(nFlankTier), -4.5, 12.0, 270.0);
-            if (nChalRank >= 5)
+            if (nChalRank >= 6 && nPSize >= 2)
                 ArenaSpawnFoe(ArenaPickRandomFoe(nFlankTier), 4.5, 12.0, 270.0);
         }
     }

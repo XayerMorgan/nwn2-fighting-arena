@@ -36,7 +36,15 @@ void EndlessTick(int nWave, object oLeader)
     object oPC = GetFirstPC();
     while (GetIsObjectValid(oPC))
     {
-        if (GetArea(oPC) == oArea) GiveGoldToCreature(oPC, nPay);
+        if (GetArea(oPC) == oArea)
+        {
+            GiveGoldToCreature(oPC, nPay);
+            if (!GetIsDead(oPC))
+            {
+                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHeal(GetMaxHitPoints(oPC) / 4), oPC);
+                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_HEALING_S), oPC);
+            }
+        }
         oPC = GetNextPC();
     }
     ArenaCrowdCheer(TRUE);
@@ -49,14 +57,21 @@ void EndlessStart(int nWave, object oLeader)
     if (!GetLocalInt(ArenaArea(), "ARENA_BUSY")) return;
     ArenaResetWaveClock();
 
+    object oArea = ArenaArea();
+    int nPartySize = GetLocalInt(oArea, "ARENA_PARTY_SIZE");
+    if (nPartySize < 1) nPartySize = 1;
     int nBaseTier = 1 + (nWave - 1) / 3;
     int nTier = ArenaTargetTier(nBaseTier);
     int nTheme = Random(7);
     int bBossWave = (nWave % 5 == 0);
 
-    int nCount = 2 + nWave / 2;
-    if (nCount > 10) nCount = 10;
-    if (bBossWave && nCount > 5) nCount = 5;
+    // Scale Endless squad size to solo vs party so solo runs are fair and tactical
+    int nCount = (nPartySize == 1) ? (2 + (nWave - 1) / 3) : (nPartySize + 1 + nWave / 2);
+    int nCap = (nPartySize == 1) ? 5 : (4 + nPartySize * 2);
+    if (nCap > 10) nCap = 10;
+    if (nCount > nCap) nCount = nCap;
+    if (bBossWave && nCount > 3 && nPartySize == 1) nCount = 2;
+    else if (bBossWave && nCount > 5) nCount = 5;
 
     int i;
     for (i = 0; i < nCount; i++)

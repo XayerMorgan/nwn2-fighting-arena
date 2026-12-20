@@ -1,8 +1,7 @@
 // arena_duel  (OnUsed: Duelist's Mark)
 // First challenger touches the mark and waits; the second accepts. Both are
 // placed on opposite marks, made enemies of each other only, and the duel ends
-// when one falls (the loser is revived) or leaves the Colosseum.
-// The server's PvP setting must allow player-vs-player damage.
+// when one falls (the loser is revived), leaves the Colosseum, or the sand is cleared.
 #include "arena_inc"
 
 void ArenaDuelEnd(object oStone, object oA, object oB)
@@ -30,6 +29,11 @@ void ArenaDuelTick(object oA, object oB)
 {
     object oStone = OBJECT_SELF;
     object oArea = ArenaArea();
+    if (!GetLocalInt(oArea, "ARENA_BUSY"))
+    {
+        ArenaDuelEnd(oStone, oA, oB);
+        return;
+    }
     int bAOut = !GetIsObjectValid(oA) || GetArea(oA) != oArea;
     int bBOut = !GetIsObjectValid(oB) || GetArea(oB) != oArea;
     int bADead = !bAOut && GetIsDead(oA);
@@ -68,6 +72,7 @@ void ArenaDuelTick(object oA, object oB)
 
 void ArenaDuelFight(object oA, object oB)
 {
+    if (!GetLocalInt(ArenaArea(), "ARENA_BUSY")) return;
     SetIsTemporaryEnemy(oB, oA);
     SetIsTemporaryEnemy(oA, oB);
     ArenaAnnounce("FIGHT!", "as_cv_gongring1");
@@ -83,13 +88,21 @@ void main()
 
     if (!GetIsPC(oUser)) return;
 
+    // Clear stale challenger if they left the area or died
+    if (GetIsObjectValid(oA) && (GetArea(oA) != oArea || GetIsDead(oA)))
+    {
+        DeleteLocalObject(OBJECT_SELF, "DUEL_A");
+        oA = OBJECT_INVALID;
+    }
+
+    if (GetLocalInt(oArea, "ARENA_BUSY"))
+    {
+        FloatingTextStringOnCreature("The sand is in use. Wait for the current contest to end.", oUser, FALSE);
+        return;
+    }
+
     if (!GetIsObjectValid(oA))
     {
-        if (GetLocalInt(oArea, "ARENA_BUSY"))
-        {
-            FloatingTextStringOnCreature("The sand is in use. Wait for the current contest to end.", oUser, FALSE);
-            return;
-        }
         SetLocalObject(OBJECT_SELF, "DUEL_A", oUser);
         ArenaAnnounce(GetName(oUser) + " lays down a challenge! Who will answer at the Duelist's Mark?");
         return;

@@ -57,6 +57,7 @@ void main()
         return;
     }
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(oPC, "ARENA_LAST_MODE", "mirror");
     ArenaSendPartyIn(oPC);
     ArenaAnnounce("Behold! " + GetName(oPC) + " must face the one foe who knows every move... THEMSELF!", "as_cv_gongring2");
     DelayCommand(4.0, ArenaMakeShadow(oPC));

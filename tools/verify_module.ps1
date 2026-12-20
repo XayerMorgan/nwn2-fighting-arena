@@ -206,6 +206,13 @@ Assert-Check ($betTxt -match "if \(nAmt < 0\)") "arena_bet.nss must guard negati
 Assert-Check ($betTxt -notmatch "ARENA_BUSY""\) && nOld > 0") "arena_bet.nss must block all mid-fight wagers"
 $fjTxt = Get-Content (Join-Path $modDir "arena_firejet.nss") -Raw
 Assert-Check ($fjTxt -match "ARENA_PARTY_HD") "arena_firejet.nss must scale damage with party level"
+$duelTxt = Get-Content (Join-Path $modDir "arena_duel.nss") -Raw
+Assert-Check ($duelTxt -match "GetArea\(oA\) != oArea \|\| GetIsDead\(oA\)") "arena_duel.nss must clear stale challengers"
+Assert-Check ($duelTxt -match "if \(!GetLocalInt\(oArea, ""ARENA_BUSY""\)\)") "arena_duel.nss ArenaDuelTick must respect ARENA_BUSY"
+$disTxt = Get-Content (Join-Path $modDir "arena_dismiss.nss") -Raw
+Assert-Check ($disTxt -match 'if \(GetTag\(oAlly\) == "ARENA_ALLY"\)') "arena_dismiss.nss must only dismiss ARENA_ALLY henchmen"
+$dumTxt = Get-Content (Join-Path $modDir "arena_dummy.nss") -Raw
+Assert-Check ($dumTxt -match "SetCampaignInt\(ARENA_DB") "arena_dummy.nss must persist personal best in ARENA_DB"
 
 # Also check arena_main.GIT placeables + ExecuteScript/SetEventHandler calls in .nss
 $amGit = New-Object OEIShared.IO.GFF.GFFFile("$modDir\arena_main.GIT")

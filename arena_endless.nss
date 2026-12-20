@@ -108,6 +108,7 @@ void main()
         return;
     }
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(oPC, "ARENA_LAST_MODE", "endless");
     ArenaSendPartyIn(oPC);
     int nBest = GetCampaignInt(ARENA_DB, "HOF_ENDLESS_BEST");
     ArenaAnnounce(GetName(oPC) + " sounds the Horn of Endless Waves! The record stands at wave " + IntToString(nBest) + ".", "as_pl_horngood1");

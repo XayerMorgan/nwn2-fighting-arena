@@ -139,6 +139,7 @@ void main()
     }
 
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(oUser, "ARENA_LAST_MODE", "boss");
     PlaySound("as_sw_x2gong2");
     ArenaSendPartyIn(oUser);
 

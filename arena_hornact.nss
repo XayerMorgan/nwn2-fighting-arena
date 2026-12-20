@@ -23,12 +23,23 @@ void main(string sWhat)
 {
     object oPC = GetPCSpeaker();
     if (!GetIsObjectValid(oPC)) return;
-    if (sWhat == "waves")        ArenaRunStation(oPC, "ARENA_GONG", "arena_waves");
-    else if (sWhat == "boss")    ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_boss");
-    else if (sWhat == "endless") ArenaRunStation(oPC, "ARENA_ST_ENDLESS", "arena_endless");
-    else if (sWhat == "ladder")  ArenaRunStation(oPC, "ARENA_ST_LADDER", "arena_ladder");
-    else if (sWhat == "pit")        DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit"));
-    else if (sWhat == "mirror")     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror"));
+    if (sWhat == "rematch")
+    {
+        string sLast = GetLocalString(oPC, "ARENA_LAST_MODE");
+        if (sLast == "")
+        {
+            FloatingTextStringOnCreature("No previous bout recorded yet - pick a mode below first!", oPC, FALSE);
+            return;
+        }
+        sWhat = sLast;
+    }
+
+    if (sWhat == "waves")        { SetLocalString(oPC, "ARENA_LAST_MODE", "waves");   ArenaRunStation(oPC, "ARENA_GONG", "arena_waves"); }
+    else if (sWhat == "boss")    { SetLocalString(oPC, "ARENA_LAST_MODE", "boss");    ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_boss"); }
+    else if (sWhat == "endless") { SetLocalString(oPC, "ARENA_LAST_MODE", "endless"); ArenaRunStation(oPC, "ARENA_ST_ENDLESS", "arena_endless"); }
+    else if (sWhat == "ladder")  { SetLocalString(oPC, "ARENA_LAST_MODE", "ladder");  ArenaRunStation(oPC, "ARENA_ST_LADDER", "arena_ladder"); }
+    else if (sWhat == "pit")     { SetLocalString(oPC, "ARENA_LAST_MODE", "pit");     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit")); }
+    else if (sWhat == "mirror")  { SetLocalString(oPC, "ARENA_LAST_MODE", "mirror");  DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror")); }
     else if (sWhat == "kit")        DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_kit"));
     else if (sWhat == "parity")     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_parity"));
     else if (sWhat == "diff")       ArenaCycleDifficulty(oPC);

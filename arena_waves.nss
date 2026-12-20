@@ -102,6 +102,7 @@ void main()
         return;
     }
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(ArenaUser(), "ARENA_LAST_MODE", "waves");
     PlaySound("as_sw_x2gong1");
     ArenaAnnounce("The gong sounds! Let the games BEGIN!");
     ArenaSendPartyIn(ArenaUser());

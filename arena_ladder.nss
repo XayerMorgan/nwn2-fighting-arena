@@ -134,6 +134,7 @@ void main()
         return;
     }
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(oPC, "ARENA_LAST_MODE", "ladder");
     ArenaSendPartyIn(oPC);
     ArenaAnnounce("LADDER BOUT, rank " + IntToString(nNext) + " of 10! " + GetName(oPC) + " faces " + LadderName(nNext) + "!", "as_cv_gongring1");
     DelayCommand(3.0, LadderRelease(nNext));

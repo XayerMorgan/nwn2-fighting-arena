@@ -140,7 +140,7 @@ Get-ChildItem "$nwn2\Data" -Filter "*template*.zip" | ForEach-Object {
     $z.Dispose()
 }
 $checkedUtcs = 0
-foreach ($sf in @("arena_inc.nss", "arena_boss.nss", "arena_ladder.nss", "arena_onenter.nss")) {
+foreach ($sf in @("arena_inc.nss", "arena_boss.nss", "arena_gauntlet.nss", "arena_ladder.nss", "arena_onenter.nss")) {
     $txt = Get-Content (Join-Path $modDir $sf) -Raw
     $ms = [regex]::Matches($txt, '"(c_[a-z0-9_]+|n_[a-z0-9_]+)"')
     foreach ($m in $ms) {

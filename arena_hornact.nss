@@ -34,9 +34,10 @@ void main(string sWhat)
         sWhat = sLast;
     }
 
-    if (sWhat == "waves")        { SetLocalString(oPC, "ARENA_LAST_MODE", "waves");   ArenaRunStation(oPC, "ARENA_GONG", "arena_waves"); }
-    else if (sWhat == "boss")    { SetLocalString(oPC, "ARENA_LAST_MODE", "boss");    ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_boss"); }
-    else if (sWhat == "endless") { SetLocalString(oPC, "ARENA_LAST_MODE", "endless"); ArenaRunStation(oPC, "ARENA_ST_ENDLESS", "arena_endless"); }
+    if (sWhat == "waves")         { SetLocalString(oPC, "ARENA_LAST_MODE", "waves");    ArenaRunStation(oPC, "ARENA_GONG", "arena_waves"); }
+    else if (sWhat == "boss")     { SetLocalString(oPC, "ARENA_LAST_MODE", "boss");     ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_boss"); }
+    else if (sWhat == "gauntlet") { SetLocalString(oPC, "ARENA_LAST_MODE", "gauntlet"); ArenaRunStation(oPC, "ARENA_CHAMPION_STONE", "arena_gauntlet"); }
+    else if (sWhat == "endless")  { SetLocalString(oPC, "ARENA_LAST_MODE", "endless");  ArenaRunStation(oPC, "ARENA_ST_ENDLESS", "arena_endless"); }
     else if (sWhat == "ladder")  { SetLocalString(oPC, "ARENA_LAST_MODE", "ladder");  ArenaRunStation(oPC, "ARENA_ST_LADDER", "arena_ladder"); }
     else if (sWhat == "pit")     { SetLocalString(oPC, "ARENA_LAST_MODE", "pit");     DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_pit")); }
     else if (sWhat == "mirror")  { SetLocalString(oPC, "ARENA_LAST_MODE", "mirror");  DelayCommand(0.4, ArenaHornTalk(OBJECT_SELF, oPC, "arena_mirror")); }

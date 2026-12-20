@@ -57,6 +57,7 @@ Step onto the sand solo or with friends, instantly level any character from **1 
 | **`[OPPONENTS]` The Pit Master** | Red | Choose from 6 creature groups (*Gladiators, Undead, Humanoids, Beasts, Giants & Golems, Fiends & Dragons*) and spawn **1 to 20** foes, or **Clear the Sand**. |
 | **`[WAVES]` Gong of the Games** | Orange | 5 escalating randomized themed waves (*Restless Dead, Warband of the Wastes, Beasts of the Wild, Raiders of the Underdark, Giants & Constructs, Planar Incursion, or Menagerie of Chaos*). |
 | **`[BOSS]` Champion's Stone** | Crimson | Summons a randomized Colosseum Champion from a **22-boss roster** (Orc Warchiefs, Ogre Magi, Wyverns, Mind Flayers, Frost/Fire Giants, Vampire Lords, Archliches, Death Knights, Balors, and Black/Blue/Red Dragons), with honor guards at Challenge Rank 2+. |
+| **`[GAUNTLET]` 3-Boss Rush** | Herald's Horn | Face **3 escalating randomized Colosseum Champions back-to-back** with a 40% breather heal between stages, a `2,000 gp` base purse, and permanent **Fastest Gauntlet Clear Time** carved into the Hall of Fame. |
 | **`[CLONE]` Mirror of Shadows** | Violet | Fight a hostile copy of yourself—same class, level, feats, spells, and equipment (non-lootable). |
 | **`[PVP DUEL]` Duelist's Mark** | White | Fair 1v1 PvP duels for level-matched players. Includes countdown; loser is automatically revived and healed. |
 | **`[LADDER]` The Lanista's Ladder** | Yard | Climb 10 named champions from *Spurius the Recruit* to *Malakar the Undying*. Beat Rank 10 to be crowned **Grand Champion** in the Emperor's Box and enter the Hall of Fame. |
@@ -106,10 +107,18 @@ Every bout begins with a **Tale of the Tape** announcement (`[Mode] Lv X | AB +Y
 
 ---
 
+## Companion Tools & Release Packaging
+
+- **Offline Parity & Build Planner ([docs/arena_planner.html](docs/arena_planner.html))**: Open locally in any browser (zero dependencies, 100% offline) to preview your **Scales of Fairness** gear loadout, Tale of the Tape, player vs. foe hit rates, DPR targets, Lanista's Advice, and wager payouts for any level 1–30.
+- **Single-File `.mod` Release Builder ([tools/pack_mod.ps1](tools/pack_mod.ps1))**: Packs a clean, version-stamped `dist/Fighting Arena v1.5.0.mod` using NWN2:EE's `ModPacker.exe` and verifies the resulting `MOD V1.1` archive.
+- **Automated Verification Harness ([tools/verify_module.ps1](tools/verify_module.ps1))**: Run `powershell -ExecutionPolicy Bypass -File "tools\verify_module.ps1" -Compile -Pack` to compile all 39 NWScripts, validate all 22 GFF binaries, cross-check 325+ creature resrefs & 48 PlacedFX SEFs, enforce `VERSION` (`1.5.0`) parity across code/docs/planner, and verify the packed `.mod`.
+
+---
+
 ## Module Architecture
 
 - **`arena_inc.nss`** — Core library: party power & DPR assessment, Easy/Normal/Challenge scaling, 7-tier / 70-creature verified monster pools, 5-minute match clock & draw reset, crowd cheering, trials, wagers, and Hall of Fame persistence.
-- **`arena_waves.nss` / `arena_boss.nss` / `arena_endless.nss` / `arena_ladder.nss` / `arena_clone.nss` / `arena_duel.nss` / `arena_release.nss`** — Combat mode controllers.
+- **`arena_waves.nss` / `arena_boss.nss` / `arena_gauntlet.nss` / `arena_endless.nss` / `arena_ladder.nss` / `arena_clone.nss` / `arena_duel.nss` / `arena_release.nss`** — Combat mode controllers (including the timed 3-Boss Gauntlet).
 - **`arena_kit.nss` / `arena_parity.nss` / `arena_stripgear.nss` / `arena_openstore.nss` / `arena_items.nss`** — Instant kits, Scales of Fairness level-parity outfitter, gear reset, and full Armory of Plenty catalog.
 - **`arena_onenter.nss` / `arena_npctalk.nss` / `repute.FAC`** — Area population, direct NPC dialogue for Lucius & Captain Varro, neutral audience faction (`Commoner` set to `50` Neutral to both players and hostile foes), and welcome setup.
 - **`area1.GIT`** — The Colosseum grounds with thickened entrance stonework, decluttered Market/Station Yard/Barracks props, and 48 native `PlacedFXList` torch, brazier, campfire, lamp, beacon, and firefly effects.

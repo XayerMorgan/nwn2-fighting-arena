@@ -51,6 +51,8 @@ powershell -ExecutionPolicy Bypass -File "tools\verify_module.ps1" -Compile
 4. *(Added Pass 1)* Scan `module.IFO` hooks in orphan checks and add a permanent static invariant assertion to `tools\verify_module.ps1` for every bug fixed.
 5. *(Added Pass 2)* Every combat mode and station script must respect `ARENA_BUSY` on both entry and periodic tick loops (`ArenaDuelTick`, `ArenaWaveTick`, etc.) to prevent overlap races or runaway timers.
 6. *(Added Pass 3)* Guard all destructive/restorative loadout stations (`arena_parity`, `arena_stripgear`) with `ARENA_BUSY` checks and enforce `README.md` keyword parity in `tools\verify_module.ps1`.
+7. *(Added Run 2 Pass 1)* Enforce single-source-of-truth `VERSION` parity across `VERSION`, `arena_inc.nss` (`ARENA_VERSION`), `README.md`, `docs/arena_planner.html`, and the packed `dist/Fighting Arena v<VERSION>.mod` archive inside `tools\verify_module.ps1`.
+8. *(Added Run 2 Pass 1)* Every delayed arena cleanup (`DelayCommand(..., ArenaClearFoesIfFight(nFight))`) must gate on `ARENA_FIGHT_ID` and `!ARENA_BUSY` so rapid `[REMATCH]` clicks never delete a new fight's foes.
 
 ---
 
@@ -95,3 +97,36 @@ powershell -ExecutionPolicy Bypass -File "tools\verify_module.ps1" -Compile
 | 9. Identity | 8 | **8** | Cohesive Roman Colosseum identity across all 20 stations, Herald barks, Scales of Fairness, and Win Streak celebrations. |
 | 10. Signature Wow | 7 | **8** | 1-click `[REMATCH]`, Win Streak milestones, DPR-calibrated Challenge Mode, Scales of Fairness, and 22 randomized bosses. |
 
+
+---
+
+## Run 2 (`BASELINE_SHA: 0455591`, Release `v1.5.0`)
+
+### Run 2 Pass 1 (`c0a4e72`) — Version QC, Quick-Rematch Race Fix & Hall of Fame Expansion
+- **Pain Killer**: Fixed `ArenaVictory` / `ArenaDefeat` delayed `ArenaClearFoes()` race condition by introducing `ArenaClearFoesIfFight(int nFight)` gated on `ARENA_FIGHT_ID` and `!ARENA_BUSY`.
+- **Foundation / Quality Control**: Created single-source-of-truth `VERSION` (`1.5.0`) + `ARENA_VERSION` in `arena_inc.nss`, displayed visibly on module load (`arena_onenter.nss`), Herald's Horn (`<CUSTOM4814>`), Hall of Fame obelisk, and `README.md`, enforced automatically by `tools/verify_module.ps1`.
+- **Vertical Expansion**: Expanded `ArenaUpdateHallOfFame()` to permanently track **Longest Win Streak** (`HOF_STREAK_BEST`), **Proving Dummy DPR Record** (`HOF_DPR_BEST`), and **Fastest 3-Boss Gauntlet** (`HOF_GAUNTLET_BEST`).
+- **Verify Result**: `584 passed, 0 failed, 0 warnings`; `38/38` scripts compiled (`247 ms`).
+
+### Run 2 Pass 2 (`76fe2ef`) — Lateral Leaps: `.mod` Release Packer & Offline HTML5 Parity Planner
+- **Lateral Expansion A**: Built `tools/pack_mod.ps1` using NWN2:EE `ModPacker.exe` + ERF header/entry verification (`dist/Fighting Arena v1.5.0.mod`, `MOD V1.1`, `106/106` entries, `40.97 MB`, `691 ms`), integrated via `tools/verify_module.ps1 -Pack`, with `dist/` gitignored.
+- **Lateral Expansion B**: Created zero-dependency 100% offline companion web tool `docs/arena_planner.html` mirroring `arena_inc.nss` & `arena_parity.nss` math (Level 1–30, Role, AC/AB/HP, Party Size, Difficulty/Challenge Rank, Trials, Wagers, live Scales of Fairness table, hit rates, DPR targets, and Lanista's Advice).
+- **Verify Result**: `587 passed, 0 failed, 0 warnings`; `.mod` pack verified in `691 ms`.
+
+### Run 2 Pass 3 (Current) — Vertical Leap: `[GAUNTLET] 3-Boss Rush` + Full Artifact & Docs Sync
+- **Vertical Expansion**: Created `arena_gauntlet.nss` (3 escalating randomized Colosseum Champions back-to-back, 40% breather heal between stages, 5-minute clock per stage, `2,000 gp` base purse, permanent `HOF_GAUNTLET_BEST` speedrun record), wired into `arena_horn.dlg`, `arena_hornact.nss`, `[REMATCH]`, `arena_handbook.uti`, and `README.md`.
+- **Verify Result**: `632 passed, 0 failed, 0 warnings`; `39/39` scripts compiled (`207 ms`); `Fighting Arena v1.5.0.mod` packed (`108/108` entries, `41.01 MB`, `502 ms`).
+
+## Run 2 Final Scorecard (`v1.5.0`, Evidence-Capped)
+| Dimension | Run 2 Baseline | Final | Hard Evidence |
+| :--- | :---: | :---: | :--- |
+| 1. Core Value | 8 | **9** | `632/632` checks pass (`0` warnings), 39/39 scripts compile, new 3-Boss Gauntlet mode, quick-rematch race fixed, single-file `v1.5.0.mod` verified. |
+| 2. UX & Flow | 8 | **9** | Offline HTML5 Parity & Build Planner (`docs/arena_planner.html`), visible `v1.5.0` version QC everywhere, 1-click `[REMATCH]` + `[GAUNTLET]` on Horn. |
+| 3. Visual Craft | 5 | **5** | `UNVERIFIED (headless-blocked)` — live NWN2 3D rendering capped at 5 without live render. |
+| 4. Sound & Feedback | 5 | **5** | `UNVERIFIED (headless-blocked)` — live NWN2 audio mix capped at 5 without live audio playback. |
+| 5. Performance | 8 | **8** | `39/39` compile in `207 ms`; full `.mod` pack in `502 ms`; entire 632-check verify+pack suite in `1,237 ms`. |
+| 6. Code & Asset Health | 8 | **9** | `VERSION` single-source-of-truth QC across Git, NWScript, README, HTML Planner, and `.mod` archive; `0` orphan scripts; `369` creature resrefs verified. |
+| 7. Resilience & Data Safety | 8 | **9** | Eliminated quick-rematch enemy-deletion race (`ArenaClearFoesIfFight`), verified ERF archive integrity (`108/108` entries), preserved all `ARENA_DB` keys. |
+| 8. Accessibility | N/A | **N/A** | Engine-controlled NWN2 UI (`docs/arena_planner.html` uses high-contrast dark theme & semantic labels). |
+| 9. Identity | 8 | **9** | Full Colosseum ecosystem: 8 combat modes including 3-Boss Gauntlet, 7-category Hall of Fame, Scales of Fairness, and companion offline planner. |
+| 10. Signature Wow | 8 | **9** | Timed 3-Boss Gauntlet speedrun leaderboard + offline HTML5 Parity & Build Planner + 1-command `v1.5.0.mod` release pack. |

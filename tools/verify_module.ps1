@@ -221,6 +221,14 @@ $rmTxt = Get-Content (Join-Path $modDir "README.md") -Raw
 foreach ($kw in @("Scales of Fairness", "REMATCH", "5-Minute", "verify_module.ps1")) {
     Assert-Check ($rmTxt -match [regex]::Escape($kw)) "README.md missing mention of '$kw'"
 }
+# Single-source-of-truth Version QC across VERSION, arena_inc.nss, and README.md
+$verPath = Join-Path $modDir "VERSION"
+Assert-Check (Test-Path $verPath) "Missing VERSION file"
+$ver = if (Test-Path $verPath) { (Get-Content $verPath -Raw).Trim() } else { "" }
+$incTxt = Get-Content (Join-Path $modDir "arena_inc.nss") -Raw
+Assert-Check ($incTxt -match ('const string ARENA_VERSION = "' + [regex]::Escape($ver) + '";')) "arena_inc.nss ARENA_VERSION does not match VERSION ($ver)"
+Assert-Check ($rmTxt -match ("v" + [regex]::Escape($ver))) "README.md does not display version v$ver"
+Assert-Check ($incTxt -match "ArenaClearFoesIfFight") "arena_inc.nss must guard delayed ArenaClearFoes against quick-rematch races"
 
 # Also check arena_main.GIT placeables + ExecuteScript/SetEventHandler calls in .nss
 $amGit = New-Object OEIShared.IO.GFF.GFFFile("$modDir\arena_main.GIT")

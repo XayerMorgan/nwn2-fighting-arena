@@ -215,7 +215,7 @@ void main()
     // then the starting purse is paid and confirmed.
     DelayCommand(2.5, ArenaKickStart(oPC));
     DelayCommand(3.0, ArenaStartPurse(oPC, 1));
-    DelayCommand(6.0, SendMessageToPC(oPC, "<color=gray>Fighting Arena build 2026-12-20 v5</color>"));
+    DelayCommand(6.0, SendMessageToPC(oPC, "<color=gray>Fighting Arena v" + ARENA_VERSION + "</color>"));
     DelayCommand(4.0, ArenaAnnounce("Citizens! A new challenger enters the Colosseum: " + GetName(oPC) + "!"));
     DelayCommand(7.5, SendMessageToPC(oPC, "<color=gold>NEW HERE?</color> The [QUICK KIT / RESET GEAR] rack stands right in front of you: grab a starter kit or strip & reset your gear anytime."));
     DelayCommand(7.6, SendMessageToPC(oPC, "For a true level-balanced fight, step through the gate to [PARITY] The Scales of Fairness. Inside the arena, the [NEXT FIGHT] Herald's Horn controls everything from the sand."));

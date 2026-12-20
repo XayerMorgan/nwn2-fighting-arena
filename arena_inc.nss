@@ -3,6 +3,7 @@
 // The coliseum placeable sits at ARENA_CX, ARENA_CY. If you move it in the
 // Toolset, update these two values so spawns, duel marks and spectators follow.
 
+const string ARENA_VERSION = "1.5.0";
 const float ARENA_CX = 200.0;
 const float ARENA_CY = 200.0;
 const string ARENA_AREA_TAG = "Area1";
@@ -237,6 +238,15 @@ void ArenaClearFoes()
     }
 }
 
+// Remove leftover foes only if no new fight has started since nFight.
+void ArenaClearFoesIfFight(int nFight)
+{
+    object oArea = ArenaArea();
+    if (GetLocalInt(oArea, "ARENA_BUSY")) return;
+    if (GetLocalInt(oArea, "ARENA_FIGHT_ID") != nFight) return;
+    ArenaClearFoes();
+}
+
 // ===================================================================== DIFFICULTY, TIMER & GEAR PARITY
 
 int ArenaTimerEnabled()
@@ -344,7 +354,7 @@ int ArenaRewardMultiplier(object oPC)
 string ArenaSettingsSummary(object oPC)
 {
     int nDiff = ArenaGetDifficulty();
-    string s = "Difficulty: " + ArenaDifficultyName(nDiff);
+    string s = "Fighting Arena v" + ARENA_VERSION + " | Difficulty: " + ArenaDifficultyName(nDiff);
     if (nDiff == DIFF_CHALLENGE)
         s = s + " (Rank " + IntToString(ArenaGetChallengeRank(oPC)) + ")";
     s = s + "\n5-Minute Match Clock: ";
@@ -1065,7 +1075,7 @@ void ArenaUpdateHallOfFame()
 {
     object oBoard = GetObjectByTag("ARENA_HALL_OF_FAME");
     if (!GetIsObjectValid(oBoard)) return;
-    string s = "THE HALL OF FAME\n\n== GRAND CHAMPIONS OF THE LADDER ==\n";
+    string s = "THE HALL OF FAME  (Fighting Arena v" + ARENA_VERSION + ")\n\n== GRAND CHAMPIONS OF THE LADDER ==\n";
     int n = GetCampaignInt(ARENA_DB, "HOF_CHAMP_COUNT");
     int i;
     if (n == 0) s = s + "  (none yet - will you be the first?)\n";
@@ -1083,6 +1093,18 @@ void ArenaUpdateHallOfFame()
     int nChal = GetCampaignInt(ARENA_DB, "HOF_CHALLENGE_BEST");
     if (nChal == 0) s = s + "  (none yet)\n";
     else s = s + "  Rank " + IntToString(nChal) + " - " + GetCampaignString(ARENA_DB, "HOF_CHALLENGE_NAME") + "\n";
+    s = s + "\n== LONGEST WIN STREAK ==\n";
+    int nStr = GetCampaignInt(ARENA_DB, "HOF_STREAK_BEST");
+    if (nStr == 0) s = s + "  (none yet)\n";
+    else s = s + "  " + IntToString(nStr) + " wins - " + GetCampaignString(ARENA_DB, "HOF_STREAK_NAME") + "\n";
+    s = s + "\n== PROVING DUMMY DPR RECORD ==\n";
+    int nDpr = GetCampaignInt(ARENA_DB, "HOF_DPR_BEST");
+    if (nDpr == 0) s = s + "  (none yet)\n";
+    else s = s + "  " + IntToString(nDpr) + " dmg/round - " + GetCampaignString(ARENA_DB, "HOF_DPR_NAME") + "\n";
+    s = s + "\n== FASTEST 3-BOSS GAUNTLET ==\n";
+    int nGnt = GetCampaignInt(ARENA_DB, "HOF_GAUNTLET_BEST");
+    if (nGnt == 0) s = s + "  (none yet)\n";
+    else s = s + "  " + IntToString(nGnt) + "s - " + GetCampaignString(ARENA_DB, "HOF_GAUNTLET_NAME") + "\n";
     s = s + "\n== TOTAL CONTESTS WON IN THE COLOSSEUM ==\n  " + IntToString(GetCampaignInt(ARENA_DB, "HOF_WINS"));
     SetDescription(oBoard, s);
 }
@@ -1169,6 +1191,11 @@ void ArenaVictory(string sLine, int nGold)
         {
             int nStreak = GetLocalInt(oPC, "ARENA_STREAK") + 1;
             SetLocalInt(oPC, "ARENA_STREAK", nStreak);
+            if (nStreak > GetCampaignInt(ARENA_DB, "HOF_STREAK_BEST"))
+            {
+                SetCampaignInt(ARENA_DB, "HOF_STREAK_BEST", nStreak);
+                SetCampaignString(ARENA_DB, "HOF_STREAK_NAME", GetName(oPC));
+            }
             ArenaSettlePC(oPC, nGold + nFavour, TRUE);
             string sRecap = "Victory in " + IntToString(nSecs) + "s | Streak: " + IntToString(nStreak)
                 + " | +" + IntToString(nGold + nFavour) + " gp";
@@ -1184,7 +1211,8 @@ void ArenaVictory(string sLine, int nGold)
     }
     SetCampaignInt(ARENA_DB, "HOF_WINS", GetCampaignInt(ARENA_DB, "HOF_WINS") + 1);
     ArenaUpdateHallOfFame();
-    DelayCommand(6.0, ArenaClearFoes());
+    int nDoneFight = GetLocalInt(oArea, "ARENA_FIGHT_ID");
+    DelayCommand(6.0, ArenaClearFoesIfFight(nDoneFight));
 }
 
 void ArenaDraw()
@@ -1237,7 +1265,8 @@ void ArenaDefeat(string sLine)
         }
         oPC = GetNextPC();
     }
-    DelayCommand(5.0, ArenaClearFoes());
+    int nLostFight = GetLocalInt(oArea, "ARENA_FIGHT_ID");
+    DelayCommand(5.0, ArenaClearFoesIfFight(nLostFight));
 }
 
 // Watches the sand until every foe is down, then settles the contest.

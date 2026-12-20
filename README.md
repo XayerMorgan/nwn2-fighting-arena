@@ -1,4 +1,4 @@
-# Fighting Arena — The Colosseum (Neverwinter Nights 2 Module)
+# Fighting Arena — The Colosseum (`v1.5.0`)
 
 ![The Colosseum — Fighting Arena](docs/images/hero_colosseum.jpg)
 

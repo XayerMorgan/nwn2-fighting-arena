@@ -17,6 +17,13 @@ void DummyReport(object oPC)
             s = s + "  NEW PERSONAL BEST!";
         }
         else s = s + "  (best " + IntToString(nBest) + ")";
+        if (nTotal > GetCampaignInt(ARENA_DB, "HOF_DPR_BEST"))
+        {
+            SetCampaignInt(ARENA_DB, "HOF_DPR_BEST", nTotal);
+            SetCampaignString(ARENA_DB, "HOF_DPR_NAME", GetName(oPC));
+            ArenaUpdateHallOfFame();
+            s = s + "  NEW COLOSSEUM RECORD!";
+        }
         FloatingTextStringOnCreature("<color=gold>" + s + "</color>", oPC, FALSE);
     }
     SetLocalInt(OBJECT_SELF, "DPR_TOTAL", 0);

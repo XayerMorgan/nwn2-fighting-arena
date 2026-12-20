@@ -2,6 +2,9 @@
 Autosave/
 *.AutoSave*.mod
 
+# Built release artifacts (reproducible via tools/pack_mod.ps1)
+dist/
+
 # OS / Editor artifacts
 Thumbs.db
 desktop.ini

@@ -1,5 +1,6 @@
 param(
-    [switch]$Compile
+    [switch]$Compile,
+    [switch]$Pack
 )
 $ErrorActionPreference = "Stop"
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -228,7 +229,18 @@ $ver = if (Test-Path $verPath) { (Get-Content $verPath -Raw).Trim() } else { "" 
 $incTxt = Get-Content (Join-Path $modDir "arena_inc.nss") -Raw
 Assert-Check ($incTxt -match ('const string ARENA_VERSION = "' + [regex]::Escape($ver) + '";')) "arena_inc.nss ARENA_VERSION does not match VERSION ($ver)"
 Assert-Check ($rmTxt -match ("v" + [regex]::Escape($ver))) "README.md does not display version v$ver"
+$planPath = Join-Path $modDir "docs\arena_planner.html"
+Assert-Check (Test-Path $planPath) "Missing docs/arena_planner.html companion tool"
+if (Test-Path $planPath) {
+    $planTxt = Get-Content $planPath -Raw
+    Assert-Check ($planTxt -match ("v" + [regex]::Escape($ver))) "docs/arena_planner.html does not match VERSION v$ver"
+}
 Assert-Check ($incTxt -match "ArenaClearFoesIfFight") "arena_inc.nss must guard delayed ArenaClearFoes against quick-rematch races"
+
+if ($Pack) {
+    & (Join-Path $PSScriptRoot "pack_mod.ps1")
+    Assert-Check ($LASTEXITCODE -eq 0) "pack_mod.ps1 failed"
+}
 
 # Also check arena_main.GIT placeables + ExecuteScript/SetEventHandler calls in .nss
 $amGit = New-Object OEIShared.IO.GFF.GFFFile("$modDir\arena_main.GIT")

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fighting Arena v1.5.0 — Offline Parity &amp; Build Planner</title>
+<style>
+  :root {
+    --bg: #111014; --panel: #1b1820; --panel2: #24202b; --border: #383145;
+    --gold: #e5b857; --gold-dim: #9e7c34; --crimson: #d9534f; --cyan: #5bc0de;
+    --green: #5cb85c; --text: #ede8df; --muted: #a69eb3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #211a26 0%, var(--bg) 60%);
+    color: var(--text); line-height: 1.5; padding: 24px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px;
+  }
+  h1 { margin: 0; font-size: 1.7rem; color: var(--gold); letter-spacing: .02em; }
+  .badge {
+    background: var(--panel2); border: 1px solid var(--gold-dim); color: var(--gold);
+    padding: 3px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .card h2 {
+    margin: 0 0 14px; font-size: 1.05rem; color: var(--gold);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 4px; }
+  input[type=number], select {
+    width: 100%; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .95rem;
+  }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  .trials { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .chk {
+    display: flex; align-items: center; gap: 8px; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+    font-size: .86rem; cursor: pointer; user-select: none;
+  }
+  .chk input { accent-color: var(--gold); }
+  .tape {
+    background: #141118; border-left: 4px solid var(--gold); border-radius: 8px;
+    padding: 12px 14px; font-family: Consolas, monospace; font-size: .92rem; margin-bottom: 14px;
+  }
+  .advice {
+    border-radius: 8px; padding: 10px 12px; font-size: .88rem; margin-bottom: 14px;
+    background: rgba(91,192,222,.12); border: 1px solid rgba(91,192,222,.35); color: #bfe9f7;
+  }
+  .advice.warn { background: rgba(217,83,79,.14); border-color: rgba(217,83,79,.45); color: #f6b9b7; }
+  .advice.good { background: rgba(92,184,92,.14); border-color: rgba(92,184,92,.4); color: #c5ecc5; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center;
+  }
+  .stat .k { font-size: .76rem; color: var(--muted); text-transform: uppercase; }
+  .stat .v { font-size: 1.25rem; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .btn {
+    background: linear-gradient(180deg, #e5b857, #b98b2d); color: #17120a; border: none;
+    border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: .9rem;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  footer { margin-top: 18px; font-size: .82rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Fighting Arena — Offline Parity &amp; Build Planner</h1>
+      <div style="color:var(--muted);font-size:.9rem;">Mirrors <code>arena_inc.nss</code> &amp; <code>arena_parity.nss</code> math 100% locally in your browser.</div>
+    </div>
+    <span class="badge">Module v1.5.0</span>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Challenger &amp; Contest Setup</h2>
+      <div class="row">
+        <div>
+          <label for="lv">Level (1–30): <strong id="lvOut">5</strong></label>
+          <input id="lv" type="range" min="1" max="30" value="5" />
+        </div>
+        <div>
+          <label for="role">Role (Scales of Fairness)</label>
+          <select id="role">
+            <option value="warrior">Warrior (Full Plate + Longsword + Shield)</option>
+            <option value="barbarian">Barbarian (Breastplate + Greatsword)</option>
+            <option value="archer">Archer (Studded Leather + Longbow)</option>
+            <option value="rogue">Rogue (Studded Leather + Rapier/Dagger)</option>
+            <option value="caster">Caster (Robes + Quarterstaff)</option>
+            <option value="cleric">Cleric (Chainmail + Mace + Shield)</option>
+            <option value="monk">Monk (Robes + Kama)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="ab">Effective Attack Bonus (+AB)</label><input id="ab" type="number" min="1" max="60" value="10" /></div>
+        <div><label for="ac">Armor Class (AC)</label><input id="ac" type="number" min="10" max="80" value="22" /></div>
+      </div>
+      <div class="row">
+        <div><label for="hp">Max Hit Points (HP)</label><input id="hp" type="number" min="10" max="1500" value="58" /></div>
+        <div><label for="party">Party Size (PC + Hired Allies)</label><input id="party" type="number" min="1" max="4" value="1" /></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="diff">Difficulty Mode</label>
+          <select id="diff">
+            <option value="0">Easy (75% gold)</option>
+            <option value="1">Normal (100% gold)</option>
+            <option value="2" selected>Challenge — Parity (+25%/Rank)</option>
+          </select>
+        </div>
+        <div>
+          <label for="rank">Challenge Rank (1–15)</label>
+          <input id="rank" type="number" min="1" max="15" value="1" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="wager">Bookmaker Wager (gp)</label><input id="wager" type="number" min="0" max="100000" step="50" value="250" /></div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn" id="applyParity" style="width:100%;">Fill Estimated Parity Stats</button>
+        </div>
+      </div>
+
+      <label>Shrine of Trials (+50% payout each)</label>
+      <div class="trials">
+        <label class="chk"><input type="checkbox" class="trial" value="1" /> Silence of the Gods</label>
+        <label class="chk"><input type="checkbox" class="trial" value="2" /> Vulcan's Breath (Fire Jets)</label>
+        <label class="chk"><input type="checkbox" class="trial" value="4" /> Iron Hides (+50% Foe HP)</label>
+        <label class="chk"><input type="checkbox" class="trial" value="8" /> Bloodfrenzy (Hasted Foes)</label>
+        <label class="chk"><input type="checkbox" class="trial" value="16" /> Naked Steel (-5 AC)</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Live Arena Simulation &amp; Scales of Fairness</h2>
+      <div class="tape" id="tape"></div>
+      <div class="advice" id="advice"></div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Your Hit Rate</div><div class="v" id="pcHit">—</div></div>
+        <div class="stat"><div class="k">Foe Hit Rate</div><div class="v" id="foeHit">—</div></div>
+        <div class="stat"><div class="k">Reward Mult</div><div class="v" id="mult">—</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Foe Target AC</div><div class="v" id="foeAC">—</div></div>
+        <div class="stat"><div class="k">Foe Target HP</div><div class="v" id="foeHP">—</div></div>
+        <div class="stat"><div class="k">Wager Win Pay</div><div class="v" id="wagerPay">—</div></div>
+      </div>
+
+      <h2 style="margin-top:16px;">Scales of Fairness Loadout (Level <span id="parLv">5</span>)</h2>
+      <table>
+        <thead><tr><th>Slot</th><th>Parity Gear Issued</th></tr></thead>
+        <tbody id="gearRows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <footer>
+    Fighting Arena v1.5.0 &bull; 100% Local Offline Companion Tool &bull; Synced with <code>arena_inc.nss</code> &amp; <code>arena_parity.nss</code>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function parityCurve(hd) {
+  if (hd >= 23) return { wep:5, shld:5, ring:5, amul:5, cloak:5, stat:6, pot:"Cure Critical Wounds x5" };
+  if (hd >= 18) return { wep:5, shld:4, ring:4, amul:4, cloak:4, stat:4, pot:"Cure Critical Wounds x5" };
+  if (hd >= 14) return { wep:4, shld:3, ring:3, amul:3, cloak:3, stat:4, pot:"Cure Critical Wounds x5" };
+  if (hd >= 10) return { wep:3, shld:2, ring:2, amul:2, cloak:2, stat:2, pot:"Cure Critical Wounds x5" };
+  if (hd >= 7)  return { wep:2, shld:1, ring:1, amul:1, cloak:1, stat:2, pot:"Cure Moderate Wounds x5" };
+  if (hd >= 4)  return { wep:1, shld:1, ring:1, amul:0, cloak:1, stat:0, pot:"Cure Moderate Wounds x5" };
+  return { wep:1, shld:0, ring:0, amul:0, cloak:0, stat:0, pot:"Cure Light Wounds x5" };
+}
+
+function levelTier(hd) {
+  if (hd >= 23) return 7; if (hd >= 18) return 6; if (hd >= 14) return 5;
+  if (hd >= 10) return 4; if (hd >= 7) return 3; if (hd >= 4) return 2;
+  return 1;
+}
+
+function hitPct(ab, ac) {
+  const need = Math.min(20, Math.max(2, ac - ab));
+  return Math.round(((21 - need) / 20) * 100);
+}
+
+function update() {
+  const hd = +$("lv").value;
+  const role = $("role").value;
+  const ab = Math.max(1, +$("ab").value || 1);
+  const ac = Math.max(10, +$("ac").value || 10);
+  const hp = Math.max(10, +$("hp").value || 20);
+  const party = Math.min(4, Math.max(1, +$("party").value || 1));
+  const diff = +$("diff").value;
+  const rank = Math.max(1, +$("rank").value || 1);
+  const wager = Math.max(0, +$("wager").value || 0);
+  const trials = [...document.querySelectorAll(".trial:checked")].length;
+
+  $("lvOut").textContent = hd;
+  $("parLv").textContent = hd;
+  const tier = levelTier(hd);
+  const diffNames = ["Easy", "Normal", "Challenge (Parity) Rank " + rank];
+  $("tape").textContent = `[${diffNames[diff]}] Lv ${hd} | AB +${ab} | AC ${ac} | HP ${hp} | Tier ${tier} | Squad: ${party === 1 ? "2-3 solo foes" : (party+1)+"-"+(party+2)+" party foes"}`;
+
+  // Estimate DPR mirroring arena_inc.nss
+  const apr = Math.min(4, Math.max(1, 1 + Math.floor((hd - 1) / 5)));
+  const estDpr = Math.max(6, Math.floor((apr * (10 + Math.floor(hd / 4)) * 65) / 100));
+  const partyDpr = estDpr + Math.floor(((party - 1) * estDpr) / 2);
+
+  let foeAC = ab + 8, foeAB = ac - 15;
+  if (diff === 0) { foeAC = ab + 6; foeAB = Math.max(1, ac - 17); }
+  else if (diff === 1) { foeAC = ab + 9; foeAB = Math.max(1, ac - 14); }
+  else {
+    foeAC = Math.min(ab + 12, ab + 5 + rank);
+    foeAB = ac - (party === 1 ? 16 : 15) + rank;
+  }
+  const foeHP = diff === 2
+    ? (partyDpr * 2) + Math.floor((partyDpr * rank) / 3)
+    : Math.max(15, tier * 24);
+
+  const trialMult = 100 + 50 * trials;
+  let mult = trialMult;
+  if (diff === 0) mult = Math.floor((mult * 75) / 100);
+  else if (diff === 2) mult = Math.floor((mult * (100 + 25 * rank)) / 100);
+
+  $("pcHit").textContent = hitPct(ab, foeAC) + "%";
+  $("foeHit").textContent = hitPct(foeAB, ac) + "%";
+  $("mult").textContent = mult + "%";
+  $("foeAC").textContent = foeAC;
+  $("foeHP").textContent = "~" + foeHP;
+  $("wagerPay").textContent = Math.floor((wager * 2 * mult) / 100).toLocaleString() + " gp";
+
+  const adv = $("advice");
+  if (ac > 20 + hd && hd < 18) {
+    adv.className = "advice warn";
+    adv.textContent = `[Lanista's Advice] AC ${ac} is far above Level ${hd}. Foes built to pierce AC ${ac} expect ~Level ${Math.min(30, ac - 14)} HP. Use The Scales of Fairness or raise your level for crisp, balanced fights!`;
+  } else if (ac - ab >= 22) {
+    adv.className = "advice warn";
+    adv.textContent = `[Lanista's Advice] High defense (AC ${ac}) with modest attack (+${ab} AB) can lead to slow bouts. Boost offense or equip a Parity Loadout.`;
+  } else if (diff === 2 && ac < 10 + hd) {
+    adv.className = "advice warn";
+    adv.textContent = `[Lanista's Advice] Light armor (AC ${ac}) for Level ${hd} in Challenge Mode — keep healing potions hotbarred!`;
+  } else {
+    adv.className = "advice good";
+    adv.textContent = `[Balanced Matchup] Your Lv ${hd} stats sit cleanly in the sweet spot for an honest, competitive bout (5-Minute Match Clock active by default).`;
+  }
+
+  const c = parityCurve(hd);
+  const roleMap = {
+    warrior:   ["Full Plate +" + c.wep, "Longsword +" + c.wep, "Heavy Shield +" + c.shld],
+    barbarian: ["Breastplate +" + c.wep, "Greatsword +" + c.wep, "—"],
+    archer:    ["Studded Leather +" + c.wep, "Longbow +" + c.wep + " (99 arrows)", "Short Sword +" + c.wep + " (pack)"],
+    rogue:     ["Studded Leather +" + c.wep, "Rapier +" + c.wep, "Dagger +" + c.wep],
+    caster:    ["Robes +" + c.wep, "Quarterstaff +" + c.wep, "—"],
+    cleric:    ["Chainmail +" + c.wep, "Heavy Mace +" + c.wep, "Heavy Shield +" + c.shld],
+    monk:      ["Monk Robes +" + c.wep, "Kama +" + c.wep, "—"]
+  };
+  const rm = roleMap[role];
+  const rows = [
+    ["Armor", rm[0]], ["Main Hand", rm[1]], ["Off-Hand", rm[2]],
+    ["Ring", c.ring ? `Parity Ring of Protection +${c.ring}` : "None (Lv 4+)"],
+    ["Amulet", c.amul ? `Parity Amulet of Natural Armor +${c.amul}` : "None (Lv 7+)"],
+    ["Cloak", c.cloak ? `Parity Cloak of Resistance +${c.cloak}` : "None (Lv 4+)"],
+    ["Belt", c.stat ? `Parity Belt of Mastery +${c.stat} Primary Stat` : "None (Lv 7+)"],
+    ["Potions", c.pot]
+  ];
+  $("gearRows").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+}
+
+$("applyParity").addEventListener("click", () => {
+  const hd = +$("lv").value;
+  const role = $("role").value;
+  const c = parityCurve(hd);
+  const baseArmor = { warrior:10, barbarian:5, archer:5, rogue:5, caster:2, cleric:7, monk:4 }[role];
+  $("ab").value = hd + 3 + c.wep + Math.floor(c.stat / 2);
+  $("ac").value = 10 + baseArmor + c.wep + (role === "warrior" || role === "cleric" ? c.shld : 0) + c.ring + c.amul;
+  $("hp").value = hd * ({ warrior:10, barbarian:12, archer:8, rogue:6, caster:5, cleric:8, monk:8 }[role] + 2);
+  update();
+});
+
+["lv","role","ab","ac","hp","party","diff","rank","wager"].forEach(id => $(id).addEventListener("input", update));
+document.querySelectorAll(".trial").forEach(el => el.addEventListener("change", update));
+update();
+</script>
+</body>
+</html>

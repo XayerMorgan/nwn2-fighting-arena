@@ -7,6 +7,11 @@ void main()
 {
     object oPC = GetPCSpeaker();
     if (!GetIsObjectValid(oPC)) return;
+    if (GetLocalInt(ArenaArea(), "ARENA_BUSY"))
+    {
+        SendMessageToPC(oPC, "Finish or clear the current bout before stripping your gear.");
+        return;
+    }
 
     // 1. Destroy all equipped items
     int nSlot;

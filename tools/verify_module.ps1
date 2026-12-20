@@ -213,6 +213,14 @@ $disTxt = Get-Content (Join-Path $modDir "arena_dismiss.nss") -Raw
 Assert-Check ($disTxt -match 'if \(GetTag\(oAlly\) == "ARENA_ALLY"\)') "arena_dismiss.nss must only dismiss ARENA_ALLY henchmen"
 $dumTxt = Get-Content (Join-Path $modDir "arena_dummy.nss") -Raw
 Assert-Check ($dumTxt -match "SetCampaignInt\(ARENA_DB") "arena_dummy.nss must persist personal best in ARENA_DB"
+$parTxt = Get-Content (Join-Path $modDir "arena_parity.nss") -Raw
+Assert-Check ($parTxt -match "ARENA_BUSY") "arena_parity.nss must block mid-fight gear swaps"
+$sgTxt = Get-Content (Join-Path $modDir "arena_stripgear.nss") -Raw
+Assert-Check ($sgTxt -match "ARENA_BUSY") "arena_stripgear.nss must block mid-fight gear stripping"
+$rmTxt = Get-Content (Join-Path $modDir "README.md") -Raw
+foreach ($kw in @("Scales of Fairness", "REMATCH", "5-Minute", "verify_module.ps1")) {
+    Assert-Check ($rmTxt -match [regex]::Escape($kw)) "README.md missing mention of '$kw'"
+}
 
 # Also check arena_main.GIT placeables + ExecuteScript/SetEventHandler calls in .nss
 $amGit = New-Object OEIShared.IO.GFF.GFFFile("$modDir\arena_main.GIT")

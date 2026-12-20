@@ -211,6 +211,11 @@ void main(string sParam)
     if (!GetIsObjectValid(oPC)) return;
     if (sParam == "apply")
     {
+        if (GetLocalInt(ArenaArea(), "ARENA_BUSY"))
+        {
+            SendMessageToPC(oPC, "Finish or clear the current bout before swapping to a Parity Loadout.");
+            return;
+        }
         string sRole = GetLocalString(oPC, "ARENA_PARITY_ROLE");
         ParityApplyLoadout(oPC, sRole);
         DeleteLocalString(oPC, "ARENA_PARITY_ROLE");

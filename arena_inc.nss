@@ -1167,7 +1167,17 @@ void ArenaVictory(string sLine, int nGold)
     {
         if (GetArea(oPC) == oArea)
         {
+            int nStreak = GetLocalInt(oPC, "ARENA_STREAK") + 1;
+            SetLocalInt(oPC, "ARENA_STREAK", nStreak);
             ArenaSettlePC(oPC, nGold + nFavour, TRUE);
+            string sRecap = "Victory in " + IntToString(nSecs) + "s | Streak: " + IntToString(nStreak)
+                + " | +" + IntToString(nGold + nFavour) + " gp";
+            DelayCommand(1.2, SendMessageToPC(oPC, "<color=gold>[Colosseum] " + sRecap + "</color>"));
+            if (nStreak == 3 || nStreak == 5 || nStreak == 10)
+            {
+                DelayCommand(1.5, ArenaAnnounce(GetName(oPC) + " is on a " + IntToString(nStreak) + "-WIN STREAK! The stands erupt!"));
+                DelayCommand(1.6, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_LOS_HOLY_20), oPC));
+            }
             if (nFavour > 0) DelayCommand(3.2, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_GOOD_HELP), oPC));
         }
         oPC = GetNextPC();
@@ -1189,6 +1199,7 @@ void ArenaDraw()
     {
         if (GetArea(oPC) == oArea)
         {
+            SetLocalInt(oPC, "ARENA_STREAK", 0);
             // Lose wager on a draw and clear trial effects
             ArenaSettlePC(oPC, 0, FALSE);
             // Restore the challenger and party so the arena is cleanly reset
@@ -1219,7 +1230,11 @@ void ArenaDefeat(string sLine)
     object oPC = GetFirstPC();
     while (GetIsObjectValid(oPC))
     {
-        if (GetArea(oPC) == oArea) ArenaSettlePC(oPC, 0, FALSE);
+        if (GetArea(oPC) == oArea)
+        {
+            SetLocalInt(oPC, "ARENA_STREAK", 0);
+            ArenaSettlePC(oPC, 0, FALSE);
+        }
         oPC = GetNextPC();
     }
     DelayCommand(5.0, ArenaClearFoes());

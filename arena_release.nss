@@ -29,6 +29,7 @@ void main(string sCount)
         return;
     }
     SetLocalInt(oArea, "ARENA_BUSY", TRUE);
+    SetLocalString(oPC, "ARENA_LAST_MODE", "pit");
     ArenaSendPartyIn(oPC);
     PlaySound("as_n2_gateboom1");
     ArenaAnnounce(GetName(oPC) + " will face " + IntToString(nCount) + " x " + sName + "! Open the north gate!");

@@ -51,6 +51,7 @@ Step onto the sand solo or with friends, instantly level any character from **1 
 | Station | Beacon | Description |
 | :--- | :---: | :--- |
 | **`[QUICK KIT / RESET GEAR]` Quartermaster's Quick Kit** | Warm Glow | Instant role-based kits (`+1` to `+5` by level) + **Strip All Gear & Start Over** (with confirmation). Also accessible from the Herald's Horn. |
+| **`[PARITY]` The Scales of Fairness** | Warm Glow | Optional fair-match outfitter: strips over-leveled gear (with confirmation) and equips a complete, level-appropriate D&D 3.5e kit (weapon, armor, shield/offhand, ring of protection, amulet of natural armor, cloak of resistance, primary stat belt, and 5 potions). Auto-detects class or lets you pick a role; also on the Herald's Horn. |
 | **`[LEVEL UP]` Statue of Ascension** | Gold | Set any level **1–30**, sync your whole party to the same level, restore your saved original level, or fully heal & restore spells. |
 | **`[ITEMS]` Armory of Plenty** | Blue | 7 free shops stocking every item, weapon, armor, trinket, potion, wand, rod, and scroll in the game. |
 | **`[OPPONENTS]` The Pit Master** | Red | Choose from 6 creature groups (*Gladiators, Undead, Humanoids, Beasts, Giants & Golems, Fiends & Dragons*) and spawn **1 to 20** foes, or **Clear the Sand**. |
@@ -61,7 +62,7 @@ Step onto the sand solo or with friends, instantly level any character from **1 
 | **`[LADDER]` The Lanista's Ladder** | Yard | Climb 10 named champions from *Spurius the Recruit* to *Malakar the Undying*. Beat Rank 10 to be crowned **Grand Champion** in the Emperor's Box and enter the Hall of Fame. |
 | **`[ENDLESS]` Horn of Endless Waves** | Yard | Infinite randomized waves with **Champion Waves** every 5th wave. Best wave reached is carved into the Hall of Fame. |
 | **`[TRIALS]` Shrine of Trials** | Yard | Toggle 5 Oaths of Hardship (`+50%` gold & wager payout per active trial), cycle Difficulty, toggle the 5-Minute Match Clock, or reset your Challenge Rank. |
-| **`[NEXT FIGHT]` The Herald's Horn** | Arena Floor | Start any mode, heal/rest your party, open Quick Kit / Reset Gear, or toggle Difficulty & Match Clock directly from inside the arena. |
+| **`[NEXT FIGHT]` The Herald's Horn** | Arena Floor | **1-Click `[REMATCH]`** to repeat your last bout, start any mode, heal/rest your party, open Quick Kit or Scales of Fairness, or toggle Difficulty & Match Clock directly from inside the arena. |
 
 ---
 
@@ -86,9 +87,10 @@ Every bout begins with a **Tale of the Tape** announcement (`[Mode] Lv X | AB +Y
 
 ### Trials, Wagers, Allies & Crowd Favor
 - **5 Oaths of Hardship** (`+50%` reward each): *Silence of the Gods* (no spellcasting), *Vulcan's Breath* (fire jets on the sand), *Iron Hides* (+50% foe HP), *Bloodfrenzy* (hasted foes), *Naked Steel* (-5 AC).
-- **Bookmaker Wagers**: Bet on your next contest at the Market for double payout (multiplied by active Trials & Difficulty). Draws and defeats forfeit the wager.
-- **Crowd Favor**: Fast victories (under 40 seconds) earn bonus thrown purses from the cheering neutral audience; slow fights draw jeers.
-- **Hired Gladiators & DPS Dummy**: Recruit up to 3 level-matched allies from Captain Varro at the Barracks, and test builds on the Proving Dummy in the Training Grounds.
+- **Bookmaker Wagers & Direct NPC Dialogue**: Talk directly to **Lucius the Bookmaker** (Market) to wager on your next contest for double payout (wagers lock once a bout begins; draws and defeats forfeit the wager) and **Captain Varro** (Barracks) to recruit up to 3 level-matched gladiator allies.
+- **Crowd Favor & Win Streaks**: Fast victories (under 40 seconds) earn bonus thrown purses, every win displays a post-fight recap (`Victory time | Win Streak | Gold`), and 3/5/10-win streaks trigger crowd celebrations.
+- **Solo vs. Party Scaling**: Waves, Endless, Bosses, and Ladder automatically scale squad sizes, breather heals (35% between Waves, 25% between Endless waves), and honor guards based on whether you are solo or fighting with hired allies/friends.
+- **Persistent Proving Dummy**: Test builds on the Proving Dummy in the Training Grounds—tracks party/pet damage per 6-second round and persists your Personal Best across sessions.
 
 ---
 
@@ -108,6 +110,7 @@ Every bout begins with a **Tale of the Tape** announcement (`[Mode] Lv X | AB +Y
 
 - **`arena_inc.nss`** — Core library: party power & DPR assessment, Easy/Normal/Challenge scaling, 7-tier / 70-creature verified monster pools, 5-minute match clock & draw reset, crowd cheering, trials, wagers, and Hall of Fame persistence.
 - **`arena_waves.nss` / `arena_boss.nss` / `arena_endless.nss` / `arena_ladder.nss` / `arena_clone.nss` / `arena_duel.nss` / `arena_release.nss`** — Combat mode controllers.
-- **`arena_kit.nss` / `arena_stripgear.nss` / `arena_openstore.nss` / `arena_items.nss`** — Instant kits, gear reset, and full Armory of Plenty catalog.
-- **`arena_onenter.nss` / `repute.FAC`** — Area population, neutral audience faction (`Commoner` set to `50` Neutral to both players and hostile foes), and welcome setup.
-- **`area1.GIT`** — The Colosseum grounds with decluttered props and 47 native `PlacedFXList` torch, brazier, campfire, lamp, and firefly effects.
+- **`arena_kit.nss` / `arena_parity.nss` / `arena_stripgear.nss` / `arena_openstore.nss` / `arena_items.nss`** — Instant kits, Scales of Fairness level-parity outfitter, gear reset, and full Armory of Plenty catalog.
+- **`arena_onenter.nss` / `arena_npctalk.nss` / `repute.FAC`** — Area population, direct NPC dialogue for Lucius & Captain Varro, neutral audience faction (`Commoner` set to `50` Neutral to both players and hostile foes), and welcome setup.
+- **`area1.GIT`** — The Colosseum grounds with thickened entrance stonework, decluttered Market/Station Yard/Barracks props, and 48 native `PlacedFXList` torch, brazier, campfire, lamp, beacon, and firefly effects.
+- **`tools/verify_module.ps1`** — Headless verification & build harness (compiles all NWScripts via NWN2:EE `ManagedScriptCompiler`, validates GFF binary integrity, cross-references all `.dlg`/`.GIT`/`.IFO`/`.utc`/`.sef` links, and enforces static invariants).
